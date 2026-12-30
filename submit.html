@@ -118,7 +118,7 @@
   </main>
 
   <script>
-    const DRIVE_PIPELINE_URL = "https://script.google.com/macros/s/AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp/exec";
+    const DRIVE_PIPELINE_URL = "https://script.google.com/macros/s/AKfycbxL3g3-SJF6UzYN4zuAokIu51dlR4JyWp9kgjV6p4giZeP3jy0Xgq0FMJt9e5dpeQRW/exec";
     const DRAFT_KEY = "zuaro_release_draft_v3";
     const TYPE_RULES = {
       single: {min:1,max:1,multiple:false,hint:"Single: upload 1 master stereo WAV file."},
@@ -190,7 +190,20 @@
       if(label) progressLabel.textContent=label;
     }
 
-    form.addEventListener("submit",e=>{
+    function fileToBase64Payload(file){
+      return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const result=String(reader.result||"");
+          const base64=result.includes(",")?result.split(",")[1]:result;
+          resolve({name:file.name,mimeType:file.type||"application/octet-stream",base64});
+        };
+        reader.onerror=()=>reject(new Error(`Failed to read ${file.name}`));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener("submit",async e=>{
       e.preventDefault();
       const type=selectedType(), rule=TYPE_RULES[type], files=Array.from(audioInput.files);
       if(files.length<rule.min || files.length>rule.max){
@@ -210,47 +223,74 @@
         ["Songwriter","songwriter"],["Arranger","arranger"],["Executive Producer","executiveProducer"]
       ];
       const creditText=creditRoles.map(([label,key])=>`${label}: ${form.elements[key].value.trim()}`).filter(x=>!x.endsWith(": ")).join("\n");
+      const creditsMap={};
+      creditRoles.forEach(([,key])=>{creditsMap[key]=form.elements[key].value.trim();});
       form.elements.credits.value=creditText;
       saveDraft();
 
-      const data=new FormData();
-      data.append("releaseType",type);
-      data.append("releaseTitle",form.elements.releaseTitle.value.trim());
-      data.append("artistName",form.elements.artistName.value.trim());
-      data.append("credits",creditText);
-      creditRoles.forEach(([label,key])=>data.append(key,form.elements[key].value.trim()));
-      files.forEach((file,index)=>data.append("audioFiles",file,file.name));
-      data.append("coverArt",cover,cover.name);
-      if(license) data.append("licenseDoc",license,license.name);
-
-      progressWrap.style.display="block"; setProgress(0,"Uploading...");
+      progressWrap.style.display="block"; setProgress(5,"Encoding files...");
       statusMsg.textContent="";statusMsg.className="status-msg";submitBtn.disabled=true;
-      const xhr=new XMLHttpRequest();
-      xhr.open("POST",DRIVE_PIPELINE_URL,true);
-      xhr.upload.addEventListener("progress",event=>{if(event.lengthComputable)setProgress(event.loaded/event.total*100,"Uploading...");});
-      xhr.addEventListener("load",()=>{
-        submitBtn.disabled=false;
-        if(xhr.status>=200 && xhr.status<300){
-          setProgress(100,"Upload request completed");
-          statusMsg.textContent="The server responded to the upload request. Check your Drive folder / QC dashboard to confirm that the release was saved.";
-          statusMsg.className="status-msg ok";
-        }else{
-          statusMsg.textContent=`Upload failed (HTTP ${xhr.status}). Your saved text draft has been kept.`;
+
+      try{
+        const [coverPayload, licensePayload, audioPayloads]=await Promise.all([
+          fileToBase64Payload(cover),
+          license?fileToBase64Payload(license):Promise.resolve(null),
+          Promise.all(files.map(fileToBase64Payload))
+        ]);
+
+        const payload={
+          releaseType:type,
+          releaseTitle:form.elements.releaseTitle.value.trim(),
+          artistName:form.elements.artistName.value.trim(),
+          credits:creditText,
+          creditsMap,
+          coverArt:coverPayload,
+          licenseDoc:licensePayload,
+          audioFiles:audioPayloads
+        };
+
+        const xhr=new XMLHttpRequest();
+        xhr.open("POST",DRIVE_PIPELINE_URL,true);
+        xhr.setRequestHeader("Content-Type","text/plain;charset=utf-8");
+        xhr.upload.addEventListener("progress",event=>{
+          if(event.lengthComputable)setProgress(10+(event.loaded/event.total)*90,"Uploading...");
+        });
+        xhr.addEventListener("load",()=>{
+          submitBtn.disabled=false;
+          if(xhr.status>=200 && xhr.status<300){
+            let parsed=null;
+            try{parsed=JSON.parse(xhr.responseText);}catch(_){}
+            if(parsed && parsed.ok===false){
+              statusMsg.textContent=`Server error: ${parsed.error||"Upload failed"}`;
+              statusMsg.className="status-msg err"; return;
+            }
+            setProgress(100,"Upload complete");
+            statusMsg.textContent=parsed && parsed.releaseId
+              ? `Saved to Drive! Release ID: ${parsed.releaseId}`
+              : "Upload request completed. Check your Drive folder to confirm.";
+            statusMsg.className="status-msg ok";
+          }else{
+            statusMsg.textContent=`Upload failed (HTTP ${xhr.status}). Your saved text draft has been kept.`;
+            statusMsg.className="status-msg err";
+          }
+        });
+        xhr.addEventListener("error",()=>{
+          submitBtn.disabled=false;
+          statusMsg.textContent="Network error during upload. Your text draft is still saved. Reselect the files and try again.";
           statusMsg.className="status-msg err";
-        }
-      });
-      xhr.addEventListener("error",()=>{
+        });
+        xhr.addEventListener("timeout",()=>{
+          submitBtn.disabled=false;
+          statusMsg.textContent="Upload timed out. Your text draft is still saved. Check Drive before retrying.";
+          statusMsg.className="status-msg err";
+        });
+        xhr.timeout=10*60*1000;
+        xhr.send(JSON.stringify(payload));
+      }catch(err){
         submitBtn.disabled=false;
-        statusMsg.textContent="Network error during upload. Your text draft is still saved. Reselect the files and try again.";
+        statusMsg.textContent=err.message||"Could not prepare files for upload.";
         statusMsg.className="status-msg err";
-      });
-      xhr.addEventListener("timeout",()=>{
-        submitBtn.disabled=false;
-        statusMsg.textContent="Upload timed out. Your text draft is still saved. Check Drive before retrying.";
-        statusMsg.className="status-msg err";
-      });
-      xhr.timeout=10*60*1000;
-      xhr.send(data);
+      }
     });
     restoreDraft();
   </script>
