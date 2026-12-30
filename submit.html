@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZUARO Music Distribution — Release Globally in 3–7 Days. Keep 100% Ownership.</title>
+  <title>ZUARO Music Distribution — Release Globally</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -24,405 +24,338 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
     }
 
     .container {
-      width: min(1120px, 92%);
+      max-width: 680px;
       margin: 0 auto;
     }
 
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 18, 0.92);
-      position: sticky;
-      top: 0;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 0;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.02em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .hero {
-      padding: 4.5rem 0 3.25rem;
-      text-align: center;
-    }
-
-    .eyebrow {
+    .badge {
       display: inline-block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #9ec0ff;
       background: var(--badge);
-      padding: 0.35rem 0.85rem;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 1.25rem;
+      margin-bottom: 12px;
     }
 
     h1 {
-      font-size: clamp(2rem, 4.4vw, 3.2rem);
-      line-height: 1.15;
-      max-width: 18ch;
-      margin: 0 auto 1rem;
+      font-size: 24px;
+      margin-bottom: 6px;
     }
 
-    .hero p {
+    .subtitle {
       color: var(--muted);
-      max-width: 62ch;
-      margin: 0 auto 2rem;
-      font-size: 1.05rem;
-    }
-
-    .cta-row {
-      display: flex;
-      gap: 0.85rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 2rem;
-    }
-
-    .btn {
-      display: inline-block;
-      padding: 0.8rem 1.45rem;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      border: none;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--muted);
-    }
-
-    .highlights,
-    .platforms {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.65rem 1.25rem;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .platforms {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      color: #c8d0e0;
-      font-weight: 500;
-    }
-
-    section {
-      padding: 3.5rem 0;
-      border-top: 1px solid var(--border);
-    }
-
-    h2 {
-      font-size: 1.75rem;
-      margin-bottom: 1.75rem;
-      text-align: center;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
+      font-size: 14px;
+      margin-bottom: 24px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .card.featured {
-      border-color: var(--accent);
-      background: var(--surface-alt);
-    }
-
-    .step-label,
-    .plan-tag {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #9ec0ff;
-    }
-
-    .price {
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .price span {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .card p,
-    .card li {
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-
-    .card ul {
-      list-style: none;
-      display: grid;
-      gap: 0.45rem;
-      margin-top: 0.35rem;
-    }
-
-    .policy-note {
-      margin-top: 1.25rem;
-      padding: 1rem 1.25rem;
-      border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
-    }
-
-    .policy-note strong {
-      color: var(--text);
-    }
-
-    .table-wrap {
-      margin-top: 1.75rem;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 560px;
-      text-align: left;
-    }
-
-    th,
-    td {
-      padding: 0.95rem 1.15rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.94rem;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      background: var(--surface-alt);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .submit-form {
-      max-width: 640px;
-      margin: 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      display: grid;
-      gap: 1rem;
+      padding: 20px;
     }
 
     .field {
-      display: grid;
-      gap: 0.35rem;
+      margin-bottom: 18px;
     }
 
-    .field label {
-      font-size: 0.88rem;
-      color: #c8d0e0;
-      font-weight: 500;
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
     }
 
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 0.7rem 0.9rem;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.94rem;
-    }
-
-    #submit-status {
-      font-size: 0.9rem;
-      color: #9ec0ff;
-      min-height: 1.2em;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem 0;
+    .hint {
+      font-size: 12px;
       color: var(--muted);
-      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .type-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .type-option input {
+      display: none;
+    }
+
+    .type-option span {
+      display: block;
       text-align: center;
+      padding: 10px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .type-option input:checked + span {
+      background: var(--badge);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 18px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress-pct {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-msg.ok {
+      color: #4ade80;
+    }
+
+    .status-msg.err {
+      color: #f87171;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    button[type="submit"]:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">ZUARO Music Distribution</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#how-it-works">How It Works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#specs">Rights &amp; Specs</a>
-        <a href="#faq">FAQ</a>
-        <a href="#legal">Legal</a>
-        <a href="#support">Support</a>
-      </nav>
-    </div>
-  </header>
+  <main class="container">
+    <span class="badge">ZUARO Music Distribution</span>
+    <h1>Submit Release</h1>
+    <p class="subtitle">Upload a Single, EP, or Album for QC review (3–7 day turnaround).</p>
 
-  <main>
-    <section class="hero" style="border-top: none;">
-      <div class="container">
-        <span class="eyebrow">ZUARO Music Distribution · India &amp; Worldwide</span>
-        <h1>Release globally in 3 to 7 days. Keep 100% ownership.</h1>
-        <p>
-          Launch your first single free or upgrade to a dedicated 1-artist plan—every tier includes
-          YouTube Content ID eligibility (excluding fully AI-generated tracks), delivery within 3 to
-          7 days, and a ₹700 minimum payout worldwide.
-        </p>
-
-        <div class="cta-row">
-          <a href="#pricing" class="btn btn-primary">Start Releasing</a>
-          <a href="#specs" class="btn btn-secondary">Read Upload Rules</a>
+    <form id="releaseForm" class="card">
+      <div class="field">
+        <label>Release Type</label>
+        <div class="type-group">
+          <label class="type-option">
+            <input type="radio" name="releaseType" value="single" checked />
+            <span>Single</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="releaseType" value="ep" />
+            <span>EP</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="releaseType" value="album" />
+            <span>Album</span>
+          </label>
         </div>
+        <p class="hint" id="typeHint">Single: upload 1 master stereo WAV file.</p>
+      </div>
 
-        <div class="highlights">
-          <span>Human QC Review</span>
-          <span>·</span>
-          <span>3–7 Day Release Turnaround</span>
-          <span>·</span>
-          <span>₹700 Worldwide Payout Minimum</span>
-          <span>·</span>
-          <span>100% Copyright Stays With You</span>
+      <div class="field">
+        <label for="releaseTitle">Release Title</label>
+        <input id="releaseTitle" name="releaseTitle" type="text" required placeholder="Enter title" />
+      </div>
+
+      <div class="field">
+        <label for="artistName">Primary Artist Name</label>
+        <input id="artistName" name="artistName" type="text" required placeholder="Enter artist name" />
+      </div>
+
+      <div class="field">
+        <label for="audioFiles">Master Audio (WAV)</label>
+        <input id="audioFiles" name="audioFiles" type="file" accept=".wav,audio/wav" required />
+      </div>
+
+      <div class="field">
+        <label for="coverArt">Cover Artwork (3000 × 3000 JPG or PNG)</label>
+        <input id="coverArt" name="coverArt" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required />
+      </div>
+
+      <button id="submitBtn" type="submit">Upload Release</button>
+
+      <div id="progressWrap" class="progress-wrap" aria-live="polite">
+        <div class="progress-header">
+          <span id="progressLabel">Uploading...</span>
+          <span id="progressPct" class="progress-pct">0%</span>
         </div>
-
-        <div class="platforms">
-          <span>Spotify</span>
-          <span>Apple Music</span>
-          <span>YouTube Music</span>
-          <span>JioSaavn</span>
-          <span>Gaana</span>
-          <span>Instagram Reels</span>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
-    </section>
 
-    <section id="how-it-works">
-      <div class="container">
-        <h2>How It Works</h2>
-        <div class="grid-3">
-          <article class="card" id="specs">
-            <span class="step-label">Step 1</span>
-            <h3>Submit Audio &amp; Rights</h3>
-            <p>
-              Upload your master stereo WAV, 3000 × 3000 cover artwork, full credits, and written
-              license documentation. Fully AI-generated tracks are not eligible for Content ID.
-            </p>
-          </article>
+      <p id="statusMsg" class="status-msg"></p>
+    </form>
+  </main>
 
-          <article class="card">
-            <span class="step-label">Step 2</span>
-            <h3>Quality Check</h3>
-            <p>
-              Our team reviews audio quality, artwork compliance, metadata accuracy, and rights
-              clearance before dispatch.
-            </p>
-          </article>
+  <script>
+    // Replace with your real server endpoint that accepts multipart/form-data
+    const UPLOAD_ENDPOINT = "/api/upload";
 
-          <article class="card">
-            <span class="step-label">Step 3</span>
-            <h3>Go Live in 3–7 Days &amp; Collect</h3>
-            <p>
-              Your release goes live on major stores within 3 to 7 days after approval, and you can
-              withdraw net royalties starting at ₹700 (or equivalent currency) across India, the US,
-              and worldwide.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
+    const TYPE_RULES = {
+      single: { min: 1, max: 1, multiple: false, hint: "Single: upload 1 master stereo WAV file." },
+      ep:     { min: 2, max: 6, multiple: true,  hint: "EP: upload 2 to 6 master stereo WAV files." },
+      album:  { min: 7, max: 50, multiple: true, hint: "Album: upload 7 or more master stereo WAV files." }
+    };
 
-    <section id="pricing">
-      <div class="container">
-        <h2>Plans (1 Artist Profile)</h2>
-        <div class="grid-3">
-          <article class="card">
-            <span class="plan-tag">Free Trial</span>
-            <div class="price">₹0</div>
-            <p><strong>70% of Net Royalties Received</strong></p>
-            <ul>
-              <li>1 single max · 30% ZUARO share</li>
-              <li>Release within 3 to 7 days</li>
-              <li>YouTube Content ID eligible (no full AI tracks)</li>
-              <li>₹700 minimum payout worldwide</li>
-            </ul>
-          </article>
+    const form = document.getElementById("releaseForm");
+    const audioInput = document.getElementById("audioFiles");
+    const typeHint = document.getElementById("typeHint");
+    const submitBtn = document.getElementById("submitBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressPct = document.getElementById("progressPct");
+    const progressLabel = document.getElementById("progressLabel");
+    const statusMsg = document.getElementById("statusMsg");
 
+    function getSelectedType() {
+      return document.querySelector('input[name="releaseType"]:checked').value;
+    }
+
+    function applyTypeRules() {
+      const rule = TYPE_RULES[getSelectedType()];
+      audioInput.multiple = rule.multiple;
+      audioInput.value = "";
+      typeHint.textContent = rule.hint;
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
+    }
+
+    document.querySelectorAll('input[name="releaseType"]').forEach((radio) => {
+      radio.addEventListener("change", applyTypeRules);
+    });
+
+    function setProgress(pct, label) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressFill.style.width = clamped + "%";
+      progressPct.textContent = clamped + "%";
+      if (label) progressLabel.textContent = label;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const type = getSelectedType();
+      const rule = TYPE_RULES[type];
+      const count = audioInput.files.length;
+
+      if (count < rule.min || count > rule.max) {
+        statusMsg.textContent = `Please select between ${rule.min} and ${rule.max} WAV file(s) for a ${type.toUpperCase()}.`;
+        statusMsg.className = "status-msg err";
+        return;
+      }
+
+      const data = new FormData(form);
+      progressWrap.style.display = "block";
+      setProgress(0, "Uploading...");
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
+      submitBtn.disabled = true;
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", UPLOAD_ENDPOINT, true);
+
+      xhr.upload.addEventListener("progress", (event) => {
+        if (event.lengthComputable) {
+          setProgress((event.loaded / event.total) * 100, "Uploading...");
+        }
+      });
+
+      xhr.addEventListener("load", () => {
+        submitBtn.disabled = false;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          setProgress(100, "Upload complete");
+          statusMsg.textContent = "Submitted for QC review.";
+          statusMsg.className = "status-msg ok";
+        } else {
+          statusMsg.textContent = `Upload failed (HTTP ${xhr.status}). Check UPLOAD_ENDPOINT.`;
+          statusMsg.className = "status-msg err";
+        }
+      });
+
+      xhr.addEventListener("error", () => {
+        submitBtn.disabled = false;
+        statusMsg.textContent = "Network error during upload.";
+        statusMsg.className = "status-msg err";
+      });
+
+      xhr.send(data);
+    });
+  </script>
+</body>
+</html>
