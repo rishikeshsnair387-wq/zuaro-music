@@ -120,7 +120,7 @@
 
     .input:focus { border-color: var(--accent); }
 
-    .demo-banner {
+    .status-banner {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -129,7 +129,7 @@
       color: var(--muted);
     }
 
-    .demo-banner strong { color: var(--text); }
+    .status-banner strong { color: var(--text); }
 
     .kpi-grid {
       display: grid;
@@ -201,6 +201,12 @@
     }
 
     tr:last-child td { border-bottom: none; }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+      padding: 1.5rem 1rem;
+    }
 
     .status {
       display: inline-block;
@@ -275,32 +281,31 @@
           type="text"
           id="releaseInput"
           class="input"
-          placeholder="Release ID (try ZUARO-101)"
+          placeholder="Enter Release ID"
           aria-label="Release ID"
         />
         <button type="submit" class="btn btn-primary">Check Status</button>
       </form>
     </div>
 
-    <div class="demo-banner" id="lookupNote">
-      <strong>Sample preview loaded:</strong> Try <strong>ZUARO-101</strong> or
-      <strong>ZUARO-102</strong>. Replace the sample entries inside <code>dashboard.html</code> as
-      you add releases.
+    <div class="status-banner" id="lookupNote">
+      Enter your assigned <strong>Release ID</strong> above to check QC progress, Content ID status,
+      and payout balance.
     </div>
 
     <section class="kpi-grid" aria-label="Account summary">
       <div class="card">
         <div class="kpi-label">Active Plan &amp; Split</div>
-        <div class="kpi-value" id="kpiSplit">85%</div>
-        <div class="kpi-meta" id="kpiPlan">Monthly Plan (₹149 / month)</div>
+        <div class="kpi-value" id="kpiSplit">—</div>
+        <div class="kpi-meta" id="kpiPlan">70% Free · 85% Monthly · 95% Yearly</div>
       </div>
 
       <div class="card">
         <div class="kpi-label">Net Royalty Balance</div>
-        <div class="kpi-value" id="kpiBalance">₹420</div>
-        <div class="kpi-meta" id="kpiPayoutNote">₹280 more to reach ₹700 payout minimum</div>
+        <div class="kpi-value" id="kpiBalance">₹0</div>
+        <div class="kpi-meta" id="kpiPayoutNote">₹700 more to reach ₹700 payout minimum</div>
         <div class="progress-track">
-          <div class="progress-fill" id="payoutBar" style="width: 60%;"></div>
+          <div class="progress-fill" id="payoutBar" style="width: 0%;"></div>
         </div>
       </div>
 
@@ -320,7 +325,7 @@
     <section class="card">
       <div class="section-head">
         <h2>Catalog &amp; Release Queue</h2>
-        <span class="subtitle" id="artistLabel">Artist Profile: Demo Artist</span>
+        <span class="subtitle" id="artistLabel">No release loaded</span>
       </div>
 
       <div class="table-wrap">
@@ -334,7 +339,13 @@
               <th>Status</th>
             </tr>
           </thead>
-          <tbody id="releaseRows"></tbody>
+          <tbody id="releaseRows">
+            <tr>
+              <td colspan="5" class="empty-row">
+                No releases loaded yet. Submit a track or enter your assigned Release ID above.
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </section>
@@ -353,7 +364,3 @@
         <h2>Upload &amp; Rights Checklist</h2>
         <ul class="checklist">
           <li><strong>Audio Master:</strong> Stereo WAV with clean headroom.</li>
-          <li><strong>Cover Art:</strong> 3000 × 3000 px JPG or PNG, no blurry text.</li>
-          <li><strong>AI Rule:</strong> Fully AI-generated tracks are excluded from Content ID.</li>
-        </ul>
-      </div>
