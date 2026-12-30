@@ -1,7 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZUARO Music Distribution — Release Globally</title>
+  <style>
+    :root {
+      --bg:#0b0d12; --surface:#131722; --surface-alt:#181d2b;
+      --border:#252c3f; --text:#f3f5f9; --muted:#9aa4b8;
+      --accent:#4f8cff; --accent-hover:#3b78eb; --badge:#1e2f52;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:24px 16px 48px}
+    .container{max-width:680px;margin:0 auto}
+    .badge{display:inline-block;background:var(--badge);color:var(--accent);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:24px;margin-bottom:6px}
+    .subtitle{color:var(--muted);font-size:14px;margin-bottom:24px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+    .field{margin-bottom:18px}
+    label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+    .hint{font-size:12px;color:var(--muted);margin-top:4px}
+    input[type=text],input[type=date],input[type=file],textarea,select{width:100%;background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+    .type-group{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .type-option input{display:none}
+    .type-option span{display:block;text-align:center;padding:10px 8px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+    .type-option input:checked+span{background:var(--badge);border-color:var(--accent);color:var(--accent)}
+    .section-title{font-size:15px;margin:4px 0 5px}
+    .credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .credits-grid .field{margin:0}
+    .progress-wrap{display:none;margin-top:18px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px}
+    .progress-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+    .progress-pct{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+    .progress-track{width:100%;height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+    .progress-fill{width:0%;height:100%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+    .status-msg{margin-top:12px;font-size:13px;color:var(--muted);white-space:pre-wrap}
+    .status-msg.ok{color:#4ade80}.status-msg.err{color:#f87171}
+    button[type=submit]{width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+    button[type=submit]:hover:not(:disabled){background:var(--accent-hover)}
+    button[type=submit]:disabled{opacity:.6;cursor:not-allowed}
+    .draft-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+    .draft-state{font-size:12px;color:var(--muted)}
+    .clear-draft{background:transparent;color:#aab8d0;border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer}
+    @media(max-width:520px){.credits-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">ZUARO Music Distribution · 3–7 Day Turnaround</span>
+    <h1>Submit Audio &amp; Rights</h1>
+    <p class="subtitle">Upload a Single, EP, or Album with stereo WAV audio, 3000 × 3000 cover art, credits, and written license docs.</p>
+
+    <form id="releaseForm" class="card">
+      <div class="field">
+        <label>Release Type</label>
+        <div class="type-group">
+          <label class="type-option"><input type="radio" name="releaseType" value="single" checked /><span>Single</span></label>
+          <label class="type-option"><input type="radio" name="releaseType" value="ep" /><span>EP</span></label>
+          <label class="type-option"><input type="radio" name="releaseType" value="album" /><span>Album</span></label>
+        </div>
+        <p class="hint" id="typeHint">Single: upload 1 master stereo WAV file.</p>
+      </div>
+
+      <div class="field">
+        <label for="releaseTitle">Release Title</label>
+        <input id="releaseTitle" name="releaseTitle" type="text" required placeholder="Enter release title" />
+      </div>
+      <div class="field">
+        <label for="artistName">Primary Artist Name</label>
+        <input id="artistName" name="artistName" type="text" required placeholder="Enter artist name" />
+      </div>
+      <div class="field">
+        <label for="audioFiles">Master Stereo WAV</label>
+        <input id="audioFiles" name="audioFiles" type="file" accept=".wav,audio/wav" required />
+        <p class="hint">Single: 1 file · EP: 2–6 files · Album: 7–50 files.</p>
+      </div>
+      <div class="field">
+        <label for="coverArt">Cover Artwork (3000 × 3000 JPG or PNG)</label>
+        <input id="coverArt" name="coverArt" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required />
+      </div>
+
+      <div class="field">
+        <h2 class="section-title">Full Credits</h2>
+        <p class="hint">Add the names for each role. Leave any role blank if it does not apply.</p>
+        <div class="credits-grid" style="margin-top:12px">
+          <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Lyricist name" /></div>
+          <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Composer name" /></div>
+          <div class="field"><label for="musicProducer">Music Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Producer name" /></div>
+          <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Mastering engineer" /></div>
+          <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Mixing engineer" /></div>
+          <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Recording engineer" /></div>
+          <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Artist / vocalist" /></div>
+          <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Songwriter name" /></div>
+          <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Arranger name" /></div>
+          <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Executive producer" /></div>
+        </div>
+        <textarea id="credits" name="credits" rows="2" hidden></textarea>
+      </div>
+
+      <div class="field">
+        <label for="licenseDoc">Written License Documentation (Optional for 100% original)</label>
+        <input id="licenseDoc" name="licenseDoc" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
+      </div>
+
+      <div class="draft-row">
+        <span class="draft-state" id="draftState">Text fields auto-save in this browser.</span>
+        <button class="clear-draft" type="button" id="clearDraft">Clear saved draft</button>
+      </div>
+
+      <button id="submitBtn" type="submit">Submit for Quality Check</button>
+      <div id="progressWrap" class="progress-wrap" aria-live="polite">
+        <div class="progress-header"><span id="progressLabel">Uploading...</span><span id="progressPct" class="progress-pct">0%</span></div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <p id="statusMsg" class="status-msg"></p>
+    </form>
+  </main>
+
   <script>
     const DRIVE_PIPELINE_URL = "https://script.google.com/macros/s/AKfycbxL3g3-SJF6UzYN4zuAokIu51dlR4JyWp9kgjV6p4giZeP3jy0Xgq0FMJt9e5dpeQRW/exec";
     const DRAFT_KEY = "zuaro_release_draft_v3";
-    const MAX_TOTAL_RAW_BYTES = 35 * 1024 * 1024; // ~35MB raw -> ~47MB base64 JSON limit safety guard
+    const MAX_TOTAL_RAW_BYTES = 35 * 1024 * 1024;
     const TYPE_RULES = {
       single: {min:1,max:1,multiple:false,hint:"Single: upload 1 master stereo WAV file."},
       ep: {min:2,max:6,multiple:true,hint:"EP: upload 2 to 6 master stereo WAV files."},
@@ -102,7 +221,7 @@
       const totalRawBytes = files.reduce((s,f)=>s+f.size,0) + cover.size + (license?license.size:0);
       if(totalRawBytes > MAX_TOTAL_RAW_BYTES){
         const mb=(totalRawBytes/(1024*1024)).toFixed(1);
-        statusMsg.textContent=`Files total ${mb} MB. Apps Script single-POST uploads usually fail above ~35 MB raw WAV. Use a shorter/16-bit 44.1kHz WAV for testing or move audio uploads to chunked/direct storage.`;
+        statusMsg.textContent=`Files total ${mb} MB. Apps Script single-POST uploads usually fail above ~35 MB raw WAV. Use a smaller WAV for testing.`;
         statusMsg.className="status-msg err";
         return;
       }
@@ -191,3 +310,5 @@
     });
     restoreDraft();
   </script>
+</body>
+</html>
