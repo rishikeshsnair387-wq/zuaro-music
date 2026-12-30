@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit New Release — ZUARO Music Distribution</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b0e14;
+      color: #e5e7eb;
+      padding: 20px;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #131823;
+      border: 1px solid #263042;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    h1 { font-size: 1.4rem; margin-top: 0; }
+    label { display: block; margin-top: 14px; font-size: 0.9rem; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b0e14;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    .hint { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+    .btn {
+      margin-top: 20px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    #status { margin-top: 14px; font-size: 0.9rem; color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <a class="back" href="dashboard.html">← Back to Artist Dashboard</a>
+    <h1>Submit New Release</h1>
+
+    <form id="releaseForm">
+      <label for="plan">Select Plan</label>
+      <select id="plan" name="plan" required>
+        <option value="">-- Choose a plan --</option>
+        <option value="free">Free Plan (70% artist split)</option>
+        <option value="monthly">Monthly Plan (85% artist split)</option>
+        <option value="yearly">Yearly Plan (95% artist split)</option>
+      </select>
+
+      <label for="artist">Primary Artist Name</label>
+      <input id="artist" name="artist" type="text" required />
+
+      <label for="title">Release Title</label>
+      <input id="title" name="title" type="text" required />
+
+      <label for="releaseDate">Target Release Date (3–7 days delivery)</label>
+      <input id="releaseDate" name="releaseDate" type="date" required />
+
+      <label for="artwork">Cover Artwork (1:1 square, JPG or PNG)</label>
+      <input id="artwork" name="artwork" type="file" accept="image/png,image/jpeg" required />
+      <div class="hint" id="artworkInfo">Recommended: 3000×3000 to 4096×4096 px, under 36 MB.</div>
+
+      <label for="audio">Master Audio File (WAV or FLAC)</label>
+      <input id="audio" name="audio" type="file" accept=".wav,.flac,audio/wav,audio/flac" required />
+
+      <label for="aiStatus">AI Usage &amp; Content ID Eligibility</label>
+      <select id="aiStatus" name="aiStatus" required>
+        <option value="human">No AI (Eligible for YouTube Content ID)</option>
+        <option value="partial-ai">Partial AI elements (subject to QC)</option>
+        <option value="full-ai">Full AI track (Not eligible for Content ID)</option>
+      </select>
+
+      <label for="notes">Credits / Lyrics / Extra Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Songwriters, producers, explicit status, ISRC/UPC if any"></textarea>
+
+      <button class="btn" type="submit">Submit Release</button>
+      <div id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    const DEPLOY_ID = 'AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp';
+    const UPLOAD_ENDPOINT = 'https://' + 'script.google.com/macros/s/' + DEPLOY_ID + '/exec';
+
+    const artworkInput = document.getElementById('artwork');
+    const artworkInfo = document.getElementById('artworkInfo');
+
+    artworkInput.addEventListener('change', () => {
+      const file = artworkInput.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const square = img.width === img.height;
+        artworkInfo.textContent = square
+          ? `Selected: ${img.width}×${img.height} px (${(file.size / 1048576).toFixed(1)} MB)`
+          : `Warning: ${img.width}×${img.height} px is not a 1:1 square.`;
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    function readBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result);
+          resolve(result.slice(result.indexOf(',') + 1));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('releaseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('status');
+      const btn = e.target.querySelector('button[type="submit"]');
+
+      const artworkFile = document.getElementById('artwork').files[0];
+      const audioFile = document.getElementById('audio').files[0];
+
+      if (artworkFile.size + audioFile.size > 35 * 1024 * 1024) {
+        status.textContent = 'Combined files must be under 35 MB for direct portal upload (use 16-bit WAV or FLAC).';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Uploading to ZUARO Vault...';
+      status.textContent = 'Encrypting and transferring master files. Keep this tab open.';
+
+      try {
+        const payload = {
+          plan: document.getElementById('plan').value,
+          artist: document.getElementById('artist').value.trim(),
+          title: document.getElementById('title').value.trim(),
+          releaseDate: document.getElementById('releaseDate').value,
+          aiStatus: document.getElementById('aiStatus').value,
+          notes: document.getElementById('notes').value.trim(),
+          artwork: {
+            name: artworkFile.name,
+            mimeType: artworkFile.type || 'image/jpeg',
+            base64: await readBase64(artworkFile)
+          },
+          audio: {
+            name: audioFile.name,
+            mimeType: audioFile.type || 'audio/wav',
+            base64: await readBase64(audioFile)
+          }
+        };
+
+        await fetch(UPLOAD_ENDPOINT, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        status.textContent = 'Release received by ZUARO QC. Delivery window: 3–7 days.';
+        e.target.reset();
+        artworkInfo.textContent = 'Recommended: 3000×3000 to 4096×4096 px, under 36 MB.';
+      } catch (err) {
+        status.textContent = 'Upload interrupted. Please check your connection and try again.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Release';
+      }
+    });
+  </script>
+</body>
+</html>
