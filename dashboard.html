@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artist Dashboard — ZUARO Music Distribution</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-alt: #181d2b;
+      --border: #252c3f;
+      --text: #f3f5f9;
+      --muted: #9aa4b8;
+      --accent: #4f8cff;
+      --accent-hover: #3b78eb;
+      --badge: #1e2f52;
+      --ok-bg: #132c22;
+      --ok-text: #6ee7b7;
+      --warn-bg: #2f2612;
+      --warn-text: #fcd34d;
+      --off-bg: #2a1820;
+      --off-text: #fca5a5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 18, 0.94);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ec0ff;
+      background: var(--badge);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.62rem 1.05rem;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+    main { padding: 2rem 0 3.5rem; display: grid; gap: 1.5rem; }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+    h2 { font-size: 1.15rem; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 0.25rem; }
+
+    .lookup-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+    .input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.62rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      min-width: 210px;
+      outline: none;
+    }
+
+    .input:focus { border-color: var(--accent); }
+
+    .demo-banner {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .demo-banner strong { color: var(--text); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 0.35rem; line-height: 1.2; }
+    .kpi-meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.8rem;
+    }
+
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 680px; text-align: left; }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .status {
+      display: inline-block;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-live { background: var(--ok-bg); color: var(--ok-text); }
+    .status-qc { background: var(--warn-bg); color: var(--warn-text); }
+    .status-off { background: var(--off-bg); color: var(--off-text); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .checklist strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span>ZUARO Music Distribution</span>
+        <span class="brand-pill">Artist Portal</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-secondary">Home</a>
+        <a
+          href="https://google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          + Submit New Release
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="top-bar">
+      <div>
+        <h1>Artist Dashboard</h1>
+        <p class="subtitle">
+          Track 3–7 day release delivery, YouTube Content ID eligibility, and your ₹700 minimum payout.
+        </p>
+      </div>
+
+      <form class="lookup-form" id="lookupForm">
+        <input
+          type="text"
+          id="releaseInput"
+          class="input"
+          placeholder="Release ID (try ZUARO-101)"
+          aria-label="Release ID"
+        />
+        <button type="submit" class="btn btn-primary">Check Status</button>
+      </form>
+    </div>
+
+    <div class="demo-banner" id="lookupNote">
+      <strong>Sample preview loaded:</strong> Try <strong>ZUARO-101</strong> or
+      <strong>ZUARO-102</strong>. Replace the sample entries inside <code>dashboard.html</code> as
+      you add releases.
+    </div>
+
+    <section class="kpi-grid" aria-label="Account summary">
+      <div class="card">
+        <div class="kpi-label">Active Plan &amp; Split</div>
+        <div class="kpi-value" id="kpiSplit">85%</div>
+        <div class="kpi-meta" id="kpiPlan">Monthly Plan (₹149 / month)</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Net Royalty Balance</div>
+        <div class="kpi-value" id="kpiBalance">₹420</div>
+        <div class="kpi-meta" id="kpiPayoutNote">₹280 more to reach ₹700 payout minimum</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="payoutBar" style="width: 60%;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Delivery Window</div>
+        <div class="kpi-value">3–7 Days</div>
+        <div class="kpi-meta">After human QC &amp; rights clearance</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Content ID Policy</div>
+        <div class="kpi-value" id="kpiCid">Eligible</div>
+        <div class="kpi-meta">Free, Monthly &amp; Yearly (no full AI tracks)</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Catalog &amp; Release Queue</h2>
+        <span class="subtitle" id="artistLabel">Artist Profile: Demo Artist</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Release ID</th>
+              <th>Title</th>
+              <th>Release Window</th>
+              <th>Content ID</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="releaseRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Payout Rules (Worldwide)</h2>
+        <ul class="checklist">
+          <li><strong>Minimum Payout:</strong> ₹700 net balance (or equivalent currency).</li>
+          <li><strong>Royalty Splits:</strong> 70% Free Trial · 85% Monthly · 95% Yearly.</li>
+          <li><strong>Ownership:</strong> 100% copyright stays with the artist.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Upload &amp; Rights Checklist</h2>
+        <ul class="checklist">
+          <li><strong>Audio Master:</strong> Stereo WAV with clean headroom.</li>
+          <li><strong>Cover Art:</strong> 3000 × 3000 px JPG or PNG, no blurry text.</li>
+          <li><strong>AI Rule:</strong> Fully AI-generated tracks are excluded from Content ID.</li>
+        </ul>
+      </div>
