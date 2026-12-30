@@ -3,267 +3,426 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Submit New Release — ZUARO Music Distribution</title>
+  <title>ZUARO Music Distribution — Release Globally in 3–7 Days. Keep 100% Ownership.</title>
   <style>
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0e14;
-      color: #e5e7eb;
-      padding: 20px;
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-alt: #181d2b;
+      --border: #252c3f;
+      --text: #f3f5f9;
+      --muted: #9aa4b8;
+      --accent: #4f8cff;
+      --accent-hover: #3b78eb;
+      --badge: #1e2f52;
     }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 18, 0.92);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .hero {
+      padding: 4.5rem 0 3.25rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #9ec0ff;
+      background: var(--badge);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      line-height: 1.15;
+      max-width: 18ch;
+      margin: 0 auto 1rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 62ch;
+      margin: 0 auto 2rem;
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.85rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 1.45rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--muted);
+    }
+
+    .highlights,
+    .platforms {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .platforms {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: #c8d0e0;
+      font-weight: 500;
+    }
+
+    section {
+      padding: 3.5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
     .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .card.featured {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .step-label,
+    .plan-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ec0ff;
+    }
+
+    .price {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .price span {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .card ul {
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.35rem;
+    }
+
+    .policy-note {
+      margin-top: 1.25rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .policy-note strong {
+      color: var(--text);
+    }
+
+    .table-wrap {
+      margin-top: 1.75rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.95rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .submit-form {
       max-width: 640px;
       margin: 0 auto;
-      background: #131823;
-      border: 1px solid #263042;
-      border-radius: 12px;
-      padding: 20px;
-    }
-    h1 { font-size: 1.4rem; margin-top: 0; }
-    label { display: block; margin-top: 14px; font-size: 0.9rem; color: #cbd5e1; }
-    input, select, textarea {
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 6px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0b0e14;
-      color: #f8fafc;
-      font-size: 0.95rem;
-    }
-    .row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 1rem;
     }
-    @media (max-width: 520px) {
-      .row { grid-template-columns: 1fr; gap: 0; }
+
+    .field {
+      display: grid;
+      gap: 0.35rem;
     }
-    .hint { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
-    .btn {
-      margin-top: 20px;
-      background: #3b82f6;
-      color: #fff;
-      border: none;
-      padding: 12px 18px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
+
+    .field label {
+      font-size: 0.88rem;
+      color: #c8d0e0;
+      font-weight: 500;
+    }
+
+    .field input,
+    .field select {
       width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
     }
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-    .back {
-      display: inline-block;
-      margin-bottom: 14px;
-      color: #93c5fd;
-      text-decoration: none;
+
+    #submit-status {
       font-size: 0.9rem;
+      color: #9ec0ff;
+      min-height: 1.2em;
     }
-    .progress-wrap {
-      display: none;
-      margin-top: 12px;
-      width: 100%;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
     }
-    .progress-bar {
-      width: 0%;
-      height: 100%;
-      background: #3b82f6;
-      transition: width 0.15s ease;
-    }
-    #status { margin-top: 10px; font-size: 0.9rem; color: #86efac; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <a class="back" href="dashboard.html">← Back to Artist Dashboard</a>
-    <h1>Submit New Release</h1>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">ZUARO Music Distribution</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#specs">Rights &amp; Specs</a>
+        <a href="#faq">FAQ</a>
+        <a href="#legal">Legal</a>
+        <a href="#support">Support</a>
+      </nav>
+    </div>
+  </header>
 
-    <form id="releaseForm">
-      <div class="row">
-        <div>
-          <label for="plan">Select Plan</label>
-          <select id="plan" name="plan" required>
-            <option value="">-- Choose a plan --</option>
-            <option value="free">Free Plan (70% artist split)</option>
-            <option value="monthly">Monthly Plan (85% artist split)</option>
-            <option value="yearly">Yearly Plan (95% artist split)</option>
-          </select>
-        </div>
-        <div>
-          <label for="releaseType">Release Type</label>
-          <select id="releaseType" name="releaseType" required>
-            <option value="single">Single (1 track)</option>
-            <option value="maxi-single">Maxi-Single (2–3 versions/tracks)</option>
-            <option value="ep">EP (4–6 tracks)</option>
-            <option value="album">Album (7+ tracks)</option>
-            <option value="compilation">Compilation / Various Artists</option>
-          </select>
-        </div>
-      </div>
+  <main>
+    <section class="hero" style="border-top: none;">
+      <div class="container">
+        <span class="eyebrow">ZUARO Music Distribution · India &amp; Worldwide</span>
+        <h1>Release globally in 3 to 7 days. Keep 100% ownership.</h1>
+        <p>
+          Launch your first single free or upgrade to a dedicated 1-artist plan—every tier includes
+          YouTube Content ID eligibility (excluding fully AI-generated tracks), delivery within 3 to
+          7 days, and a ₹700 minimum payout worldwide.
+        </p>
 
-      <div class="row">
-        <div>
-          <label for="artist">Primary Artist Name</label>
-          <input id="artist" name="artist" type="text" required />
+        <div class="cta-row">
+          <a href="#pricing" class="btn btn-primary">Start Releasing</a>
+          <a href="#specs" class="btn btn-secondary">Read Upload Rules</a>
         </div>
-        <div>
-          <label for="featuredArtists">Featured Artist(s) (optional)</label>
-          <input id="featuredArtists" name="featuredArtists" type="text" placeholder="Comma-separated" />
-        </div>
-      </div>
 
-      <div class="row">
-        <div>
-          <label for="title">Release Title</label>
-          <input id="title" name="title" type="text" required />
+        <div class="highlights">
+          <span>Human QC Review</span>
+          <span>·</span>
+          <span>3–7 Day Release Turnaround</span>
+          <span>·</span>
+          <span>₹700 Worldwide Payout Minimum</span>
+          <span>·</span>
+          <span>100% Copyright Stays With You</span>
         </div>
-        <div>
-          <label for="version">Version / Subtitle (optional)</label>
-          <input id="version" name="version" type="text" placeholder="e.g. Slowed, Sped Up, Remix" />
-        </div>
-      </div>
 
-      <div class="row">
-        <div>
-          <label for="genre">Primary Genre</label>
-          <select id="genre" name="genre" required>
-            <option value="">-- Select genre --</option>
-            <option value="Phonk">Phonk</option>
-            <option value="Hip-Hop/Rap">Hip-Hop / Rap</option>
-            <option value="Pop">Pop</option>
-            <option value="Electronic/Dance">Electronic / Dance</option>
-            <option value="Indian/Regional">Indian / Regional</option>
-            <option value="Lo-Fi/Instrumental">Lo-Fi / Instrumental</option>
-            <option value="R&B/Soul">R&amp;B / Soul</option>
-            <option value="Rock">Rock</option>
-            <option value="Soundtrack">Soundtrack</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div>
-          <label for="language">Track Language</label>
-          <select id="language" name="language" required>
-            <option value="Instrumental">Instrumental (No lyrics)</option>
-            <option value="Malayalam">Malayalam</option>
-            <option value="Tamil">Tamil</option>
-            <option value="Hindi">Hindi</option>
-            <option value="English">English</option>
-            <option value="Other">Other</option>
-          </select>
+        <div class="platforms">
+          <span>Spotify</span>
+          <span>Apple Music</span>
+          <span>YouTube Music</span>
+          <span>JioSaavn</span>
+          <span>Gaana</span>
+          <span>Instagram Reels</span>
         </div>
       </div>
+    </section>
 
-      <div class="row">
-        <div>
-          <label for="releaseDate">Target Release Date (3–7 days delivery)</label>
-          <input id="releaseDate" name="releaseDate" type="date" required />
-        </div>
-        <div>
-          <label for="explicit">Explicit Content</label>
-          <select id="explicit" name="explicit" required>
-            <option value="clean">Not Explicit</option>
-            <option value="explicit">Explicit</option>
-            <option value="clean-edit">Clean Version (Edited)</option>
-          </select>
+    <section id="how-it-works">
+      <div class="container">
+        <h2>How It Works</h2>
+        <div class="grid-3">
+          <article class="card" id="specs">
+            <span class="step-label">Step 1</span>
+            <h3>Submit Audio &amp; Rights</h3>
+            <p>
+              Upload your master stereo WAV, 3000 × 3000 cover artwork, full credits, and written
+              license documentation. Fully AI-generated tracks are not eligible for Content ID.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-label">Step 2</span>
+            <h3>Quality Check</h3>
+            <p>
+              Our team reviews audio quality, artwork compliance, metadata accuracy, and rights
+              clearance before dispatch.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="step-label">Step 3</span>
+            <h3>Go Live in 3–7 Days &amp; Collect</h3>
+            <p>
+              Your release goes live on major stores within 3 to 7 days after approval, and you can
+              withdraw net royalties starting at ₹700 (or equivalent currency) across India, the US,
+              and worldwide.
+            </p>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="row">
-        <div>
-          <label for="labelName">Record Label / Copyright Holder</label>
-          <input id="labelName" name="labelName" type="text" placeholder="e.g. ZUARO Records or Artist Name" required />
-        </div>
-        <div>
-          <label for="tiktokStart">Preview / TikTok Clip Start (mm:ss)</label>
-          <input id="tiktokStart" name="tiktokStart" type="text" placeholder="00:45" value="00:00" />
-        </div>
-      </div>
+    <section id="pricing">
+      <div class="container">
+        <h2>Plans (1 Artist Profile)</h2>
+        <div class="grid-3">
+          <article class="card">
+            <span class="plan-tag">Free Trial</span>
+            <div class="price">₹0</div>
+            <p><strong>70% of Net Royalties Received</strong></p>
+            <ul>
+              <li>1 single max · 30% ZUARO share</li>
+              <li>Release within 3 to 7 days</li>
+              <li>YouTube Content ID eligible (no full AI tracks)</li>
+              <li>₹700 minimum payout worldwide</li>
+            </ul>
+          </article>
 
-      <label for="artwork">Cover Artwork (1:1 square, JPG or PNG)</label>
-      <input id="artwork" name="artwork" type="file" accept="image/png,image/jpeg" required />
-      <div class="hint" id="artworkInfo">Recommended: 3000×3000 to 4096×4096 px, under 36 MB.</div>
-
-      <label for="audio">Master Audio File (WAV or FLAC)</label>
-      <input id="audio" name="audio" type="file" accept=".wav,.flac,audio/wav,audio/flac" required />
-      <div class="hint">For EP or Album, upload a single .ZIP containing numbered WAV/FLAC tracks if submitting all at once.</div>
-
-      <label for="aiStatus">AI Usage &amp; Content ID Eligibility</label>
-      <select id="aiStatus" name="aiStatus" required>
-        <option value="human">No AI (Eligible for YouTube Content ID)</option>
-        <option value="partial-ai">Partial AI elements (subject to QC)</option>
-        <option value="full-ai">Full AI track (Not eligible for Content ID)</option>
-      </select>
-
-      <label for="contactEmail">Artist Contact Email (for QC &amp; ISRC/UPC)</label>
-      <input id="contactEmail" name="contactEmail" type="email" placeholder="artist@example.com" required />
-
-      <label for="notes">Tracklist / Credits / Lyrics / Extra Notes</label>
-      <textarea id="notes" name="notes" rows="3" placeholder="For EP/Album list track titles in order. Add songwriters, producers, existing ISRC/UPC if any."></textarea>
-
-      <button class="btn" type="submit">Submit Release</button>
-      <div class="progress-wrap" id="progressWrap">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-      <div id="status"></div>
-    </form>
-  </div>
-
-  <script>
-    const DEPLOY_ID = 'AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp';
-    const ENDPOINT_HOST = ['script', 'google', 'com'].join('.');
-    const UPLOAD_ENDPOINT = 'https://' + ENDPOINT_HOST + '/macros/s/' + DEPLOY_ID + '/exec';
-
-    const artworkInput = document.getElementById('artwork');
-    const artworkInfo = document.getElementById('artworkInfo');
-
-    artworkInput.addEventListener('change', () => {
-      const file = artworkInput.files.item(0);
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const square = img.width === img.height;
-        artworkInfo.textContent = square
-          ? `Selected: ${img.width}×${img.height} px (${(file.size / 1048576).toFixed(1)} MB)`
-          : `Warning: ${img.width}×${img.height} px is not a 1:1 square.`;
-      };
-      img.src = URL.createObjectURL(file);
-    });
-
-    const releaseTypeSelect = document.getElementById('releaseType');
-    const audioInput = document.getElementById('audio');
-    releaseTypeSelect.addEventListener('change', () => {
-      const multi = ['maxi-single', 'ep', 'album', 'compilation'].includes(releaseTypeSelect.value);
-      audioInput.accept = multi
-        ? '.wav,.flac,.zip,audio/wav,audio/flac,application/zip'
-        : '.wav,.flac,audio/wav,audio/flac';
-    });
-
-    function readBase64(file, onProgress) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onprogress = (ev) => {
-          if (ev.lengthComputable && onProgress) {
-            onProgress(ev.loaded / ev.total);
-          }
-        };
-        reader.onload = () => {
-          const result = String(reader.result);
-          resolve(result.slice(result.indexOf(',') + 1));
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function sendWithProgress(url, bodyText, onPercent) {
-      return new Promise((resolve, reject) => {
