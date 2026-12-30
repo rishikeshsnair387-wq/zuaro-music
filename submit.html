@@ -2,268 +2,257 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Submit New Release — ZUARO Music Distribution</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZUARO Music Distribution — Release Globally</title>
   <style>
-    :root{--bg:#0b0e14;--surface:#131823;--field:#0b0e14;--border:#263042;--text:#e5e7eb;--muted:#94a3b8;--accent:#3b82f6}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:20px;line-height:1.5}
-    .card{max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
-    h1{font-size:1.4rem;margin:0 0 8px}.intro,.hint{color:var(--muted);font-size:.82rem}
-    label{display:block;margin-top:14px;font-size:.9rem;color:#cbd5e1;font-weight:600}
-    input,select,textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;border-radius:8px;border:1px solid #334155;background:var(--field);color:#f8fafc;font:inherit;font-size:.95rem}
-    input:focus,select:focus,textarea:focus{outline:2px solid #3b82f6;outline-offset:1px}
-    input[type=file]{font-size:.85rem}
-    .hint{margin-top:4px}.section{margin-top:22px;padding-top:14px;border-top:1px solid var(--border)}
-    .section h2{font-size:1.05rem;margin:0 0 4px}.credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-    .btn{margin-top:20px;background:var(--accent);color:#fff;border:0;padding:13px 18px;border-radius:8px;font-size:1rem;font-weight:650;cursor:pointer;width:100%}
-    .btn:disabled{opacity:.65;cursor:wait}.back{display:inline-block;margin-bottom:14px;color:#93c5fd;text-decoration:none;font-size:.9rem}
-    #status{margin-top:14px;font-size:.9rem;white-space:pre-wrap}.ok{color:#86efac}.err{color:#fca5a5}.notice{margin-top:12px;padding:10px;border-radius:8px;background:#101827;color:#aebbd0;font-size:.82rem}
-    .draft-actions{display:flex;gap:10px;margin-top:10px}.secondary{background:#273449;color:#dbeafe;border:1px solid #3b4a61;border-radius:8px;padding:9px 12px;cursor:pointer}
-    @media(max-width:520px){.credits-grid{grid-template-columns:1fr}.card{padding:16px}}
+    :root {
+      --bg:#0b0d12; --surface:#131722; --surface-alt:#181d2b;
+      --border:#252c3f; --text:#f3f5f9; --muted:#9aa4b8;
+      --accent:#4f8cff; --accent-hover:#3b78eb; --badge:#1e2f52;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:24px 16px 48px}
+    .container{max-width:680px;margin:0 auto}
+    .badge{display:inline-block;background:var(--badge);color:var(--accent);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:24px;margin-bottom:6px}
+    .subtitle{color:var(--muted);font-size:14px;margin-bottom:24px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+    .field{margin-bottom:18px}
+    label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+    .hint{font-size:12px;color:var(--muted);margin-top:4px}
+    input[type=text],input[type=date],input[type=file],textarea,select{width:100%;background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+    .type-group{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .type-option input{display:none}
+    .type-option span{display:block;text-align:center;padding:10px 8px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+    .type-option input:checked+span{background:var(--badge);border-color:var(--accent);color:var(--accent)}
+    .section-title{font-size:15px;margin:4px 0 5px}
+    .credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .credits-grid .field{margin:0}
+    .progress-wrap{display:none;margin-top:18px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px}
+    .progress-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+    .progress-pct{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+    .progress-track{width:100%;height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+    .progress-fill{width:0%;height:100%;background:var(--accent);border-radius:999px;transition:width .1s linear}
+    .status-msg{margin-top:12px;font-size:13px;color:var(--muted);white-space:pre-wrap}
+    .status-msg.ok{color:#4ade80}.status-msg.err{color:#f87171}
+    button[type=submit]{width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+    button[type=submit]:hover:not(:disabled){background:var(--accent-hover)}
+    button[type=submit]:disabled{opacity:.6;cursor:not-allowed}
+    .draft-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+    .draft-state{font-size:12px;color:var(--muted)}
+    .clear-draft{background:transparent;color:#aab8d0;border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer}
+    @media(max-width:520px){.credits-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <main class="card">
-    <a class="back" href="dashboard.html">← Back to Artist Dashboard</a>
-    <h1>Submit New Release</h1>
-    <p class="intro">Complete your release details, credits, and rights information. Text fields are automatically saved in this browser.</p>
+  <main class="container">
+    <span class="badge">ZUARO Music Distribution · 3–7 Day Turnaround</span>
+    <h1>Submit Audio &amp; Rights</h1>
+    <p class="subtitle">Upload a Single, EP, or Album with stereo WAV audio, 3000 × 3000 cover art, credits, and written license docs.</p>
 
-    <form id="releaseForm">
-      <label for="plan">Select Plan</label>
-      <select id="plan" name="plan" required>
-        <option value="">-- Choose a plan --</option>
-        <option value="free">Free Plan (70% artist split)</option>
-        <option value="monthly">Monthly Plan (85% artist split)</option>
-        <option value="yearly">Yearly Plan (95% artist split)</option>
-      </select>
-
-      <label for="artist">Primary Artist Name</label>
-      <input id="artist" name="artist" type="text" required autocomplete="name" />
-
-      <label for="title">Release Title</label>
-      <input id="title" name="title" type="text" required />
-
-      <label for="releaseDate">Target Release Date (3–7 days delivery)</label>
-      <input id="releaseDate" name="releaseDate" type="date" required />
-
-      <label for="artwork">Cover Artwork (1:1 square, JPG or PNG)</label>
-      <input id="artwork" name="artwork" type="file" accept="image/png,image/jpeg" required />
-      <div class="hint" id="artworkInfo">Recommended: 3000×3000 to 4096×4096 px, under 36 MB.</div>
-
-      <label for="audio">Master Audio File (WAV or FLAC)</label>
-      <input id="audio" name="audio" type="file" accept=".wav,.flac,audio/wav,audio/flac" required />
-      <div class="hint">Choose one final stereo master file. Keep the tab open while uploading.</div>
-
-      <label for="aiStatus">AI Usage &amp; Content ID Eligibility</label>
-      <select id="aiStatus" name="aiStatus" required>
-        <option value="human">No AI (Eligible for YouTube Content ID, subject to review)</option>
-        <option value="partial-ai">Partial AI elements (subject to QC)</option>
-        <option value="full-ai">Full AI track (Not eligible for Content ID)</option>
-      </select>
-
-      <section class="section">
-        <h2>Track Credits</h2>
-        <p class="hint">Enter the relevant names. Leave a field blank if it does not apply. These details are saved automatically in this browser.</p>
-        <div class="credits-grid">
-          <div><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Lyrics written by" /></div>
-          <div><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Music / melody composer" /></div>
-          <div><label for="musicProducer">Music Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Produced by" /></div>
-          <div><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" /></div>
-          <div><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" /></div>
-          <div><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" /></div>
-          <div><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" /></div>
-          <div><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" /></div>
-          <div><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" /></div>
-          <div><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" /></div>
+    <form id="releaseForm" class="card">
+      <div class="field">
+        <label>Release Type</label>
+        <div class="type-group">
+          <label class="type-option"><input type="radio" name="releaseType" value="single" checked /><span>Single</span></label>
+          <label class="type-option"><input type="radio" name="releaseType" value="ep" /><span>EP</span></label>
+          <label class="type-option"><input type="radio" name="releaseType" value="album" /><span>Album</span></label>
         </div>
-      </section>
-
-      <label for="notes">Lyrics / Extra Notes</label>
-      <textarea id="notes" name="notes" rows="4" placeholder="Paste lyrics, explicit-content notes, sample details, ISRC/UPC if any, or additional credits."></textarea>
-
-      <div class="notice">Draft saving stores text fields only. Browsers do not allow websites to restore selected files after a refresh, so reselect your audio and artwork files before submitting again.</div>
-      <div class="draft-actions">
-        <button class="secondary" type="button" id="clearDraft">Clear saved text draft</button>
+        <p class="hint" id="typeHint">Single: upload 1 master stereo WAV file.</p>
       </div>
 
-      <button class="btn" id="submitBtn" type="submit">Submit Release</button>
-      <div id="status" role="status" aria-live="polite"></div>
+      <div class="field">
+        <label for="releaseTitle">Release Title</label>
+        <input id="releaseTitle" name="releaseTitle" type="text" required placeholder="Enter release title" />
+      </div>
+      <div class="field">
+        <label for="artistName">Primary Artist Name</label>
+        <input id="artistName" name="artistName" type="text" required placeholder="Enter artist name" />
+      </div>
+      <div class="field">
+        <label for="audioFiles">Master Stereo WAV</label>
+        <input id="audioFiles" name="audioFiles" type="file" accept=".wav,audio/wav" required />
+        <p class="hint">Single: 1 file · EP: 2–6 files · Album: 7–50 files.</p>
+      </div>
+      <div class="field">
+        <label for="coverArt">Cover Artwork (3000 × 3000 JPG or PNG)</label>
+        <input id="coverArt" name="coverArt" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required />
+      </div>
+
+      <div class="field">
+        <h2 class="section-title">Full Credits</h2>
+        <p class="hint">Add the names for each role. Leave any role blank if it does not apply.</p>
+        <div class="credits-grid" style="margin-top:12px">
+          <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Lyricist name" /></div>
+          <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Composer name" /></div>
+          <div class="field"><label for="musicProducer">Music Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Producer name" /></div>
+          <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Mastering engineer" /></div>
+          <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Mixing engineer" /></div>
+          <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Recording engineer" /></div>
+          <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Artist / vocalist" /></div>
+          <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Songwriter name" /></div>
+          <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Arranger name" /></div>
+          <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Executive producer" /></div>
+        </div>
+        <textarea id="credits" name="credits" rows="2" hidden></textarea>
+      </div>
+
+      <div class="field">
+        <label for="licenseDoc">Written License Documentation (Optional for 100% original)</label>
+        <input id="licenseDoc" name="licenseDoc" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
+      </div>
+
+      <div class="draft-row">
+        <span class="draft-state" id="draftState">Text fields auto-save in this browser.</span>
+        <button class="clear-draft" type="button" id="clearDraft">Clear saved draft</button>
+      </div>
+
+      <button id="submitBtn" type="submit">Submit for Quality Check</button>
+      <div id="progressWrap" class="progress-wrap" aria-live="polite">
+        <div class="progress-header"><span id="progressLabel">Uploading...</span><span id="progressPct" class="progress-pct">0%</span></div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+      <p id="statusMsg" class="status-msg"></p>
     </form>
   </main>
 
   <script>
-    // Keep this deployment ID the same as the existing Google Apps Script endpoint.
-    const DEPLOY_ID = 'AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp';
-    const UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/' + DEPLOY_ID + '/exec';
-    const DRAFT_KEY = 'zuaro_release_submission_draft_v2';
+    const DRIVE_PIPELINE_URL = "https://script.google.com/macros/s/AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp/exec";
+    const DRAFT_KEY = "zuaro_release_draft_v3";
+    const TYPE_RULES = {
+      single: {min:1,max:1,multiple:false,hint:"Single: upload 1 master stereo WAV file."},
+      ep: {min:2,max:6,multiple:true,hint:"EP: upload 2 to 6 master stereo WAV files."},
+      album: {min:7,max:50,multiple:true,hint:"Album: upload 7 to 50 master stereo WAV files."}
+    };
 
-    const form = document.getElementById('releaseForm');
-    const statusBox = document.getElementById('status');
-    const submitBtn = document.getElementById('submitBtn');
-    const artworkInput = document.getElementById('artwork');
-    const artworkInfo = document.getElementById('artworkInfo');
+    const form = document.getElementById("releaseForm");
+    const audioInput = document.getElementById("audioFiles");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressPct = document.getElementById("progressPct");
+    const progressLabel = document.getElementById("progressLabel");
 
-    // Save all ordinary form fields locally; never clear them automatically.
-    function saveDraft() {
-      const draft = {};
-      form.querySelectorAll('input:not([type="file"]), select, textarea').forEach(el => {
-        if (el.name) draft[el.name] = el.value;
-      });
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
-      catch (err) { console.warn('Could not save draft in this browser:', err); }
+    function selectedType(){return document.querySelector('input[name="releaseType"]:checked').value;}
+    function applyTypeRules(){
+      const rule=TYPE_RULES[selectedType()];
+      audioInput.multiple=rule.multiple;
+      audioInput.required=true;
+      document.getElementById("typeHint").textContent=rule.hint;
+      statusMsg.textContent="";
+      statusMsg.className="status-msg";
+      saveDraft();
     }
+    document.querySelectorAll('input[name="releaseType"]').forEach(r=>r.addEventListener("change",applyTypeRules));
 
-    function restoreDraft() {
-      try {
-        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
-        Object.entries(draft).forEach(([name, value]) => {
-          const field = form.elements.namedItem(name);
-          if (field && typeof value === 'string') field.value = value;
+    function saveDraft(){
+      const draft={};
+      form.querySelectorAll('input:not([type="file"]), textarea').forEach(el=>{
+        if(el.name && el.type!=="radio") draft[el.name]=el.value;
+      });
+      draft.releaseType=selectedType();
+      try{
+        localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));
+        document.getElementById("draftState").textContent="Draft saved in this browser.";
+      }catch(e){document.getElementById("draftState").textContent="Browser storage is unavailable; keep this page open.";}
+    }
+    function restoreDraft(){
+      try{
+        const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");
+        if(draft.releaseType){
+          const radio=document.querySelector(`input[name="releaseType"][value="${draft.releaseType}"]`);
+          if(radio) radio.checked=true;
+        }
+        Object.entries(draft).forEach(([name,value])=>{
+          if(name==="releaseType") return;
+          const field=form.elements.namedItem(name);
+          if(field && typeof value==="string") field.value=value;
         });
-      } catch (err) { console.warn('Could not restore saved draft:', err); }
+      }catch(e){}
+      applyTypeRules();
     }
-
-    restoreDraft();
-    form.addEventListener('input', saveDraft);
-    form.addEventListener('change', saveDraft);
-
-    document.getElementById('clearDraft').addEventListener('click', () => {
-      if (!confirm('Delete the saved text draft from this browser?')) return;
+    form.addEventListener("input",saveDraft);
+    form.addEventListener("change",saveDraft);
+    document.getElementById("clearDraft").addEventListener("click",()=>{
+      if(!confirm("Clear all saved text fields from this browser?")) return;
       localStorage.removeItem(DRAFT_KEY);
-      form.querySelectorAll('input:not([type="file"]), select, textarea').forEach(el => {
-        if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
-        else el.value = '';
-      });
-      artworkInfo.textContent = 'Recommended: 3000×3000 to 4096×4096 px, under 36 MB.';
-      statusBox.textContent = 'Saved text draft cleared from this browser.';
-      statusBox.className = '';
+      form.querySelectorAll('input:not([type="file"]),textarea').forEach(el=>{if(el.type!=="radio")el.value="";});
+      document.querySelector('input[name="releaseType"][value="single"]').checked=true;
+      applyTypeRules();
+      document.getElementById("draftState").textContent="Saved draft cleared.";
     });
 
-    artworkInput.addEventListener('change', () => {
-      const file = artworkInput.files[0];
-      if (!file) return;
-      const img = new Image();
-      const objectUrl = URL.createObjectURL(file);
-      img.onload = () => {
-        artworkInfo.textContent = img.width === img.height
-          ? `Selected: ${img.width}×${img.height} px (${(file.size / 1048576).toFixed(1)} MB)`
-          : `Warning: ${img.width}×${img.height} px is not square.`;
-        URL.revokeObjectURL(objectUrl);
-      };
-      img.onerror = () => { artworkInfo.textContent = 'Could not read this image file.'; URL.revokeObjectURL(objectUrl); };
-      img.src = objectUrl;
-    });
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result);
-          resolve(result.substring(result.indexOf(',') + 1));
-        };
-        reader.onerror = () => reject(reader.error || new Error('File read failed'));
-        reader.readAsDataURL(file);
-      });
+    function setProgress(pct,label){
+      const n=Math.max(0,Math.min(100,Math.round(pct)));
+      progressFill.style.width=n+"%"; progressPct.textContent=n+"%";
+      if(label) progressLabel.textContent=label;
     }
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
+    form.addEventListener("submit",e=>{
+      e.preventDefault();
+      const type=selectedType(), rule=TYPE_RULES[type], files=Array.from(audioInput.files);
+      if(files.length<rule.min || files.length>rule.max){
+        statusMsg.textContent=`Please select ${rule.min===rule.max?rule.min:`between ${rule.min} and ${rule.max}`} WAV file(s) for a ${type.toUpperCase()}.`;
+        statusMsg.className="status-msg err"; return;
+      }
+      if(files.some(f=>!/\.wav$/i.test(f.name))){
+        statusMsg.textContent="Only WAV audio files are accepted."; statusMsg.className="status-msg err"; return;
+      }
+      const cover=form.elements.coverArt.files[0];
+      if(!cover){statusMsg.textContent="Please select cover artwork.";statusMsg.className="status-msg err";return;}
+      const license=form.elements.licenseDoc.files[0];
+      const creditRoles=[
+        ["Lyricist","lyricist"],["Composer","composer"],["Music Producer","musicProducer"],
+        ["Mastering Engineer","masteringEngineer"],["Mixing Engineer","mixingEngineer"],
+        ["Recording Engineer","recordingEngineer"],["Vocalist / Performer","vocalist"],
+        ["Songwriter","songwriter"],["Arranger","arranger"],["Executive Producer","executiveProducer"]
+      ];
+      const creditText=creditRoles.map(([label,key])=>`${label}: ${form.elements[key].value.trim()}`).filter(x=>!x.endsWith(": ")).join("\n");
+      form.elements.credits.value=creditText;
       saveDraft();
 
-      const artworkFile = artworkInput.files[0];
-      const audioFile = document.getElementById('audio').files[0];
-      if (!artworkFile || !audioFile) {
-        statusBox.textContent = 'Please select both the cover artwork and master audio file.';
-        statusBox.className = 'err';
-        return;
-      }
-      if (artworkFile.size + audioFile.size > 35 * 1024 * 1024) {
-        statusBox.textContent = 'Combined files exceed 35 MB. Reduce the file size before uploading.';
-        statusBox.className = 'err';
-        return;
-      }
-      if (!['image/jpeg', 'image/png'].includes(artworkFile.type)) {
-        statusBox.textContent = 'Cover artwork must be a JPG or PNG image.';
-        statusBox.className = 'err';
-        return;
-      }
-      if (!/\.(wav|flac)$/i.test(audioFile.name)) {
-        statusBox.textContent = 'Master audio must be a WAV or FLAC file.';
-        statusBox.className = 'err';
-        return;
-      }
+      const data=new FormData();
+      data.append("releaseType",type);
+      data.append("releaseTitle",form.elements.releaseTitle.value.trim());
+      data.append("artistName",form.elements.artistName.value.trim());
+      data.append("credits",creditText);
+      creditRoles.forEach(([label,key])=>data.append(key,form.elements[key].value.trim()));
+      files.forEach((file,index)=>data.append("audioFiles",file,file.name));
+      data.append("coverArt",cover,cover.name);
+      if(license) data.append("licenseDoc",license,license.name);
 
-      const credits = {
-        lyricist: form.elements.lyricist.value.trim(),
-        composer: form.elements.composer.value.trim(),
-        musicProducer: form.elements.musicProducer.value.trim(),
-        executiveProducer: form.elements.executiveProducer.value.trim(),
-        mixingEngineer: form.elements.mixingEngineer.value.trim(),
-        masteringEngineer: form.elements.masteringEngineer.value.trim(),
-        recordingEngineer: form.elements.recordingEngineer.value.trim(),
-        vocalist: form.elements.vocalist.value.trim(),
-        songwriter: form.elements.songwriter.value.trim(),
-        arranger: form.elements.arranger.value.trim()
-      };
-      const creditLines = Object.entries(credits)
-        .filter(([, value]) => value)
-        .map(([role, value]) => role + ': ' + value);
-      const legacyNotes = [
-        'CREDITS', ...creditLines,
-        'LYRICS / EXTRA NOTES', form.elements.notes.value.trim()
-      ].filter(Boolean).join('\n');
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending to ZUARO Vault...';
-      statusBox.className = '';
-      statusBox.textContent = 'Preparing files. Please keep this page open.';
-
-      try {
-        const payload = {
-          plan: form.elements.plan.value,
-          artist: form.elements.artist.value.trim(),
-          title: form.elements.title.value.trim(),
-          releaseDate: form.elements.releaseDate.value,
-          aiStatus: form.elements.aiStatus.value,
-          // Keep "notes" for compatibility with the existing Apps Script handler.
-          notes: legacyNotes,
-          credits: credits,
-          artwork: {
-            name: artworkFile.name,
-            mimeType: artworkFile.type || 'image/jpeg',
-            base64: await fileToBase64(artworkFile)
-          },
-          audio: {
-            name: audioFile.name,
-            mimeType: audioFile.type || (audioFile.name.toLowerCase().endsWith('.flac') ? 'audio/flac' : 'audio/wav'),
-            base64: await fileToBase64(audioFile)
-          }
-        };
-
-        statusBox.textContent = 'Transferring files to Google Drive…';
-        // Apps Script deployments often do not expose CORS response headers.
-        // no-cors can send the request, but the browser cannot read the server result.
-        await fetch(UPLOAD_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        statusBox.textContent =
-          'Upload request sent. The browser cannot verify whether Google Apps Script saved the files to Drive because this endpoint uses a no-cors request. Your text draft is still saved in this browser. Check the Drive folder / Apps Script execution log before treating this release as received.';
-        statusBox.className = 'ok';
-        // Intentionally do not reset the form or delete localStorage draft.
-      } catch (err) {
-        statusBox.textContent = 'Upload could not be sent: ' + (err && err.message ? err.message : 'network error') +
-          '\nYour text draft remains saved in this browser. Reselect the files and retry.';
-        statusBox.className = 'err';
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Release';
-      }
+      progressWrap.style.display="block"; setProgress(0,"Uploading...");
+      statusMsg.textContent="";statusMsg.className="status-msg";submitBtn.disabled=true;
+      const xhr=new XMLHttpRequest();
+      xhr.open("POST",DRIVE_PIPELINE_URL,true);
+      xhr.upload.addEventListener("progress",event=>{if(event.lengthComputable)setProgress(event.loaded/event.total*100,"Uploading...");});
+      xhr.addEventListener("load",()=>{
+        submitBtn.disabled=false;
+        if(xhr.status>=200 && xhr.status<300){
+          setProgress(100,"Upload request completed");
+          statusMsg.textContent="The server responded to the upload request. Check your Drive folder / QC dashboard to confirm that the release was saved.";
+          statusMsg.className="status-msg ok";
+        }else{
+          statusMsg.textContent=`Upload failed (HTTP ${xhr.status}). Your saved text draft has been kept.`;
+          statusMsg.className="status-msg err";
+        }
+      });
+      xhr.addEventListener("error",()=>{
+        submitBtn.disabled=false;
+        statusMsg.textContent="Network error during upload. Your text draft is still saved. Reselect the files and try again.";
+        statusMsg.className="status-msg err";
+      });
+      xhr.addEventListener("timeout",()=>{
+        submitBtn.disabled=false;
+        statusMsg.textContent="Upload timed out. Your text draft is still saved. Check Drive before retrying.";
+        statusMsg.className="status-msg err";
+      });
+      xhr.timeout=10*60*1000;
+      xhr.send(data);
     });
+    restoreDraft();
   </script>
 </body>
 </html>
