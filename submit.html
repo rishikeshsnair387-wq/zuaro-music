@@ -33,6 +33,14 @@
       color: #f8fafc;
       font-size: 0.95rem;
     }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; gap: 0; }
+    }
     .hint { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
     .btn {
       margin-top: 20px;
@@ -57,7 +65,22 @@
       text-decoration: none;
       font-size: 0.9rem;
     }
-    #status { margin-top: 14px; font-size: 0.9rem; color: #86efac; }
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #3b82f6;
+      transition: width 0.15s ease;
+    }
+    #status { margin-top: 10px; font-size: 0.9rem; color: #86efac; }
   </style>
 </head>
 <body>
@@ -66,22 +89,105 @@
     <h1>Submit New Release</h1>
 
     <form id="releaseForm">
-      <label for="plan">Select Plan</label>
-      <select id="plan" name="plan" required>
-        <option value="">-- Choose a plan --</option>
-        <option value="free">Free Plan (70% artist split)</option>
-        <option value="monthly">Monthly Plan (85% artist split)</option>
-        <option value="yearly">Yearly Plan (95% artist split)</option>
-      </select>
+      <div class="row">
+        <div>
+          <label for="plan">Select Plan</label>
+          <select id="plan" name="plan" required>
+            <option value="">-- Choose a plan --</option>
+            <option value="free">Free Plan (70% artist split)</option>
+            <option value="monthly">Monthly Plan (85% artist split)</option>
+            <option value="yearly">Yearly Plan (95% artist split)</option>
+          </select>
+        </div>
+        <div>
+          <label for="releaseType">Release Type</label>
+          <select id="releaseType" name="releaseType" required>
+            <option value="single">Single (1 track)</option>
+            <option value="maxi-single">Maxi-Single (2–3 versions/tracks)</option>
+            <option value="ep">EP (4–6 tracks)</option>
+            <option value="album">Album (7+ tracks)</option>
+            <option value="compilation">Compilation / Various Artists</option>
+          </select>
+        </div>
+      </div>
 
-      <label for="artist">Primary Artist Name</label>
-      <input id="artist" name="artist" type="text" required />
+      <div class="row">
+        <div>
+          <label for="artist">Primary Artist Name</label>
+          <input id="artist" name="artist" type="text" required />
+        </div>
+        <div>
+          <label for="featuredArtists">Featured Artist(s) (optional)</label>
+          <input id="featuredArtists" name="featuredArtists" type="text" placeholder="Comma-separated" />
+        </div>
+      </div>
 
-      <label for="title">Release Title</label>
-      <input id="title" name="title" type="text" required />
+      <div class="row">
+        <div>
+          <label for="title">Release Title</label>
+          <input id="title" name="title" type="text" required />
+        </div>
+        <div>
+          <label for="version">Version / Subtitle (optional)</label>
+          <input id="version" name="version" type="text" placeholder="e.g. Slowed, Sped Up, Remix" />
+        </div>
+      </div>
 
-      <label for="releaseDate">Target Release Date (3–7 days delivery)</label>
-      <input id="releaseDate" name="releaseDate" type="date" required />
+      <div class="row">
+        <div>
+          <label for="genre">Primary Genre</label>
+          <select id="genre" name="genre" required>
+            <option value="">-- Select genre --</option>
+            <option value="Phonk">Phonk</option>
+            <option value="Hip-Hop/Rap">Hip-Hop / Rap</option>
+            <option value="Pop">Pop</option>
+            <option value="Electronic/Dance">Electronic / Dance</option>
+            <option value="Indian/Regional">Indian / Regional</option>
+            <option value="Lo-Fi/Instrumental">Lo-Fi / Instrumental</option>
+            <option value="R&B/Soul">R&amp;B / Soul</option>
+            <option value="Rock">Rock</option>
+            <option value="Soundtrack">Soundtrack</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="language">Track Language</label>
+          <select id="language" name="language" required>
+            <option value="Instrumental">Instrumental (No lyrics)</option>
+            <option value="Malayalam">Malayalam</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="releaseDate">Target Release Date (3–7 days delivery)</label>
+          <input id="releaseDate" name="releaseDate" type="date" required />
+        </div>
+        <div>
+          <label for="explicit">Explicit Content</label>
+          <select id="explicit" name="explicit" required>
+            <option value="clean">Not Explicit</option>
+            <option value="explicit">Explicit</option>
+            <option value="clean-edit">Clean Version (Edited)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="labelName">Record Label / Copyright Holder</label>
+          <input id="labelName" name="labelName" type="text" placeholder="e.g. ZUARO Records or Artist Name" required />
+        </div>
+        <div>
+          <label for="tiktokStart">Preview / TikTok Clip Start (mm:ss)</label>
+          <input id="tiktokStart" name="tiktokStart" type="text" placeholder="00:45" value="00:00" />
+        </div>
+      </div>
 
       <label for="artwork">Cover Artwork (1:1 square, JPG or PNG)</label>
       <input id="artwork" name="artwork" type="file" accept="image/png,image/jpeg" required />
@@ -89,6 +195,7 @@
 
       <label for="audio">Master Audio File (WAV or FLAC)</label>
       <input id="audio" name="audio" type="file" accept=".wav,.flac,audio/wav,audio/flac" required />
+      <div class="hint">For EP or Album, upload a single .ZIP containing numbered WAV/FLAC tracks if submitting all at once.</div>
 
       <label for="aiStatus">AI Usage &amp; Content ID Eligibility</label>
       <select id="aiStatus" name="aiStatus" required>
@@ -97,23 +204,30 @@
         <option value="full-ai">Full AI track (Not eligible for Content ID)</option>
       </select>
 
-      <label for="notes">Credits / Lyrics / Extra Notes</label>
-      <textarea id="notes" name="notes" rows="3" placeholder="Songwriters, producers, explicit status, ISRC/UPC if any"></textarea>
+      <label for="contactEmail">Artist Contact Email (for QC &amp; ISRC/UPC)</label>
+      <input id="contactEmail" name="contactEmail" type="email" placeholder="artist@example.com" required />
+
+      <label for="notes">Tracklist / Credits / Lyrics / Extra Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="For EP/Album list track titles in order. Add songwriters, producers, existing ISRC/UPC if any."></textarea>
 
       <button class="btn" type="submit">Submit Release</button>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
       <div id="status"></div>
     </form>
   </div>
 
   <script>
     const DEPLOY_ID = 'AKfycbx921ggcyVretkwXZE3164DoMW092fpaXTp5GH9zg8sLIR-auaxww5vsbAElZm_dsCp';
-    const UPLOAD_ENDPOINT = 'https://' + 'script.google.com/macros/s/' + DEPLOY_ID + '/exec';
+    const ENDPOINT_HOST = ['script', 'google', 'com'].join('.');
+    const UPLOAD_ENDPOINT = 'https://' + ENDPOINT_HOST + '/macros/s/' + DEPLOY_ID + '/exec';
 
     const artworkInput = document.getElementById('artwork');
     const artworkInfo = document.getElementById('artworkInfo');
 
     artworkInput.addEventListener('change', () => {
-      const file = artworkInput.files[0];
+      const file = artworkInput.files.item(0);
       if (!file) return;
       const img = new Image();
       img.onload = () => {
@@ -125,9 +239,23 @@
       img.src = URL.createObjectURL(file);
     });
 
-    function readBase64(file) {
+    const releaseTypeSelect = document.getElementById('releaseType');
+    const audioInput = document.getElementById('audio');
+    releaseTypeSelect.addEventListener('change', () => {
+      const multi = ['maxi-single', 'ep', 'album', 'compilation'].includes(releaseTypeSelect.value);
+      audioInput.accept = multi
+        ? '.wav,.flac,.zip,audio/wav,audio/flac,application/zip'
+        : '.wav,.flac,audio/wav,audio/flac';
+    });
+
+    function readBase64(file, onProgress) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onprogress = (ev) => {
+          if (ev.lengthComputable && onProgress) {
+            onProgress(ev.loaded / ev.total);
+          }
+        };
         reader.onload = () => {
           const result = String(reader.result);
           resolve(result.slice(result.indexOf(',') + 1));
@@ -137,60 +265,5 @@
       });
     }
 
-    document.getElementById('releaseForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const status = document.getElementById('status');
-      const btn = e.target.querySelector('button[type="submit"]');
-
-      const artworkFile = document.getElementById('artwork').files[0];
-      const audioFile = document.getElementById('audio').files[0];
-
-      if (artworkFile.size + audioFile.size > 35 * 1024 * 1024) {
-        status.textContent = 'Combined files must be under 35 MB for direct portal upload (use 16-bit WAV or FLAC).';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Uploading to ZUARO Vault...';
-      status.textContent = 'Encrypting and transferring master files. Keep this tab open.';
-
-      try {
-        const payload = {
-          plan: document.getElementById('plan').value,
-          artist: document.getElementById('artist').value.trim(),
-          title: document.getElementById('title').value.trim(),
-          releaseDate: document.getElementById('releaseDate').value,
-          aiStatus: document.getElementById('aiStatus').value,
-          notes: document.getElementById('notes').value.trim(),
-          artwork: {
-            name: artworkFile.name,
-            mimeType: artworkFile.type || 'image/jpeg',
-            base64: await readBase64(artworkFile)
-          },
-          audio: {
-            name: audioFile.name,
-            mimeType: audioFile.type || 'audio/wav',
-            base64: await readBase64(audioFile)
-          }
-        };
-
-        await fetch(UPLOAD_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        status.textContent = 'Release received by ZUARO QC. Delivery window: 3–7 days.';
-        e.target.reset();
-        artworkInfo.textContent = 'Recommended: 3000×3000 to 4096×4096 px, under 36 MB.';
-      } catch (err) {
-        status.textContent = 'Upload interrupted. Please check your connection and try again.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Release';
-      }
-    });
-  </script>
-</body>
-</html>
+    function sendWithProgress(url, bodyText, onPercent) {
+      return new Promise((resolve, reject) => {
