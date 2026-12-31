@@ -26,7 +26,10 @@
     .type-option input{display:none}
     .type-option span{display:block;text-align:center;padding:10px 8px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
     .type-option input:checked+span{background:var(--badge);border-color:var(--accent);color:var(--accent)}
-    .section-title{font-size:15px;margin:4px 0 5px}
+        .credits-details{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+    .credits-summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:600;list-style:none}
+    .credits-summary::-webkit-details-marker{display:none}
+    .credits-count{font-size:12px;font-weight:600;color:var(--accent);background:var(--badge);padding:2px 8px;border-radius:999px}
     .credits-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .credits-grid .field{margin:0}
     .progress-wrap{display:none;margin-top:18px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px}
@@ -81,22 +84,28 @@
       </div>
 
       <div class="field">
-        <h2 class="section-title">Full Credits</h2>
-        <p class="hint">Add the names for each role. Leave any role blank if it does not apply.</p>
-        <div class="credits-grid" style="margin-top:12px">
-          <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Lyricist name" /></div>
-          <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Composer name" /></div>
-          <div class="field"><label for="musicProducer">Music Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Producer name" /></div>
-          <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Mastering engineer" /></div>
-          <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Mixing engineer" /></div>
-          <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Recording engineer" /></div>
-          <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Artist / vocalist" /></div>
-          <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Songwriter name" /></div>
-          <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Arranger name" /></div>
-          <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Executive producer" /></div>
-        </div>
+        <details id="creditsSection" class="credits-details">
+          <summary class="credits-summary">
+            <span>Release Credits <small style="color:var(--muted);font-weight:400">· Min. 3 roles · Tap to expand</small></span>
+            <span id="creditsCount" class="credits-count">0 / 3 required</span>
+          </summary>
+          <p class="hint" style="margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--border)">Enter full legal or credited names for at least 3 roles. Leave unused roles blank.</p>
+          <div class="credits-grid" style="margin-top:12px">
+            <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="musicProducer">Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Artist or vocalist name" /></div>
+            <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Full name" /></div>
+            <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Full name" /></div>
+          </div>
+        </details>
         <textarea id="credits" name="credits" rows="2" hidden></textarea>
       </div>
+      
 
       <div class="field">
         <label for="licenseDoc">Written License Documentation (Optional for 100% original)</label>
@@ -321,6 +330,16 @@
       });
       form.elements.credits.value = creditText;
       saveDraft();
+      const filledCount = creditRoles.filter(([, key]) => form.elements[key].value.trim().length > 0).length;
+      const badgeEl = document.getElementById("creditsCount");
+      if (badgeEl) badgeEl.textContent = filledCount >= 3 ? `${filledCount} roles complete` : `${filledCount} / 3 required`;
+      if (filledCount < 3) {
+        const creditsBox = document.getElementById("creditsSection");
+        if (creditsBox) creditsBox.open = true;
+        statusMsg.textContent = `Please complete at least 3 release credit roles (${filledCount} of 3 entered).`;
+        statusMsg.className = "status-msg err";
+        return;
+      }
 
       progressWrap.style.display = "block";
       setProgress(3, "Creating release folder...");
