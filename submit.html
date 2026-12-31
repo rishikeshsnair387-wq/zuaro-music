@@ -602,21 +602,26 @@
           const folderId = initRes.folderId;
           const releaseId = initRes.releaseId;
           const base64 = await fileToBase64(file);
-          const CHUNK_SIZE = 400000;
+          const CHUNK_SIZE = 2000000;
           const uploadId = `art_${Date.now()}`;
           const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
 
-          for (let c = 0; c < totalChunks; c++) {
-            const pct = Math.round(((c + 1) / (totalChunks + 1)) * 100);
-            msg.textContent = `Uploading artwork... ${pct}% (${c + 1}/${totalChunks})`;
-            await postJson({
-              action: "uploadChunk",
-              folderId,
-              uploadId,
-              index: c,
-              chunk: base64.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE)
-            });
-          }
+                 let doneChunks = 0;
+       for (let c = 0; c < totalChunks; c += 2) {
+         const batch = [c, c + 1].filter((idx) => idx < totalChunks);
+         await Promise.all(batch.map(async (idx) => {
+           await postJson({
+             action: "uploadChunk",
+             folderId,
+             uploadId,
+             index: idx,
+             chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
+           });
+           doneChunks++;
+           const pct = Math.round((doneChunks / (totalChunks + 1)) * 100);
+           msg.textContent = `Uploading artwork... ${pct}% (${doneChunks}/${totalChunks})`;
+         }));
+       }
 
           await postJson({
             action: "finishFile",
