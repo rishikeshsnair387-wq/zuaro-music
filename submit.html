@@ -348,23 +348,40 @@
         const releaseId = initRes.releaseId;
         const share = 90 / queue.length;
 
+                const CHUNK_SIZE = 400000;
         for (let i = 0; i < queue.length; i++) {
           const item = queue[i];
           const basePct = 10 + i * share;
           setProgress(basePct, `Reading ${item.label}...`);
           const base64 = await fileToBase64(item.file);
+          const uploadId = `u_${Date.now()}_${i}`;
+          const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
 
-          await postJson(
-            {
-              action: "uploadFile",
+          for (let c = 0; c < totalChunks; c++) {
+            const chunk = base64.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
+            setProgress(
+              basePct + ((c + 1) / (totalChunks + 1)) * share,
+              `Uploading ${item.label} (${c + 1}/${totalChunks})...`
+            );
+            await postJson({
+              action: "uploadChunk",
               folderId,
-              fileName: item.file.name,
-              mimeType: item.file.type || "application/octet-stream",
-              base64
-            },
-            (ratio) => setProgress(basePct + ratio * share, `Uploading ${item.label}...`)
-          );
+              uploadId,
+              index: c,
+              chunk
+            });
+          }
+
+          await postJson({
+            action: "finishFile",
+            folderId,
+            uploadId,
+            fileName: item.file.name,
+            mimeType: item.file.type || "application/octet-stream"
+          });
+          setProgress(basePct + share, `Saved ${item.label}`);
         }
+
 
         setProgress(100, "Upload complete");
         statusMsg.textContent = `Saved to Drive! Release ID: ${releaseId}`;
