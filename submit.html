@@ -1196,7 +1196,42 @@
   const form = document.getElementById("releaseForm");
   const statusEl = document.getElementById("statusMsg");
   if (!form) return;
+  const detectedUrl =
+    (window.SCRIPT_URL || window.APPS_SCRIPT_URL || window.WEB_APP_URL) ||
+    (document.documentElement.innerHTML.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/) || [])[0] ||
+    "";
 
+  async function apiPost(payload) {
+    if (typeof window.postJson === "function") return window.postJson(payload);
+    if (!detectedUrl) throw new Error("Apps Script URL not found in page.");
+    const res = await fetch(detectedUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    let json = {};
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new Error("Server returned invalid JSON.");
+    }
+    if (!res.ok || json.ok === false || json.error) {
+      throw new Error(json.error || json.message || "Upload request failed.");
+    }
+    return json;
+  }
+
+  function toBase64(file) {
+    if (typeof window.fileToBase64 === "function") return window.fileToBase64(file);
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Could not read file."));
+      reader.readAsDataURL(file);
+    });
+  }
+  
   const titleEl = document.getElementById("releaseTitle");
   const artistEl = document.getElementById("artistName");
   const coverEl = document.getElementById("coverArt");
@@ -1240,42 +1275,43 @@
           let folderId = (window.__zuaroPreUpload && window.__zuaroPreUpload.folderId) || "";
           let releaseId = (window.__zuaroPreUpload && window.__zuaroPreUpload.releaseId) || "";
           if (!folderId || !releaseId) {
-            const initRes = await postJson({
-              action: "init",
-              releaseType: checkedType ? checkedType.value : "single",
-              title: (titleEl?.value || "").trim() || "New song",
-              artist: (artistEl?.value || "").trim(),
-              credits: "",
-              creditsMap: {}
-            });
-            folderId = initRes.folderId;
-            releaseId = initRes.releaseId;
-          }
-          const CHUNK_SIZE = 2000000;
-          const base64 = await fileToBase64(file);
-          const uploadId = `art_${Date.now()}`;
-          const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
-          for (let c = 0; c < totalChunks; c += 2) {
-            const batch = [c, c + 1].filter((idx) => idx < totalChunks);
-            await Promise.all(
-              batch.map((idx) =>
-                postJson({
-                  action: "uploadChunk",
-                  folderId,
-                  uploadId,
-                  index: idx,
-                  chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
-                })
-              )
-            );
-          }
-          await postJson({
-            action: "finishFile",
-            folderId,
-            uploadId,
-            fileName: file.name,
-            mimeType: file.type || "image/jpeg"
+            
+          const initRes = await apiPost({
+            action: "init",
+            releaseType: checkedType ? checkedType.value : "single",
+            title: (titleEl?.value || "").trim() || "New song",
+            artist: (artistEl?.value || "").trim(),
+            credits: "",
+            creditsMap: {}
           });
+          folderId = initRes.folderId;
+          releaseId = initRes.releaseId;
+        }
+        const CHUNK_SIZE = 2000000;
+        const base64 = await toBase64(file);
+        const uploadId = `art_${Date.now()}`;
+        const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
+        for (let c = 0; c < totalChunks; c += 2) {
+          const batch = [c, c + 1].filter((idx) => idx < totalChunks);
+          await Promise.all(
+            batch.map((idx) =>
+              apiPost({
+                action: "uploadChunk",
+                folderId,
+                uploadId,
+                index: idx,
+                chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
+              })
+            )
+          );
+        }
+        await apiPost({
+          action: "finishFile",
+          folderId,
+          uploadId,
+          fileName: file.name,
+          mimeType: file.type || "image/jpeg"
+        });
           window.__zuaroPreUpload = { name: file.name, file, folderId, releaseId };
           if (statusEl) {
             statusEl.style.color = "#4ade80";
