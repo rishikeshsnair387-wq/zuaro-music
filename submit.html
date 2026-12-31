@@ -1191,6 +1191,146 @@
     }
   })();
 </script>
+  <script>
+(function strictFiveStepWizard() {
+  const form = document.getElementById("releaseForm");
+  const statusEl = document.getElementById("statusMsg");
+  if (!form) return;
+
+  function blockOf(selector) {
+    const el = document.querySelector(selector);
+    if (!el) return null;
+    return el.closest(".field, .form-group, .z-field") || el.parentElement;
+  }
+
+  const titleEl = document.getElementById("releaseTitle");
+  const artistEl = document.getElementById("artistName");
+  const coverEl = document.getElementById("coverArt");
+  const audioEl = document.getElementById("audioFiles");
+  const licenseEl = document.getElementById("licenseDoc");
+  const creditsEl = document.getElementById("creditsSection");
+  const submitBtn = document.getElementById("submitBtn");
+  const artBtn = document.getElementById("uploadArtworkBtn") ||
+    Array.from(form.querySelectorAll("button")).find((b) => /upload artwork/i.test(b.textContent || ""));
+  const trackBtn = document.getElementById("uploadTrackBtn");
+
+  // Map every top-level child of #releaseForm to one of the 5 steps
+  const stepOfChild = new Map();
+  Array.from(form.children).forEach((child) => {
+    if (child.id === "statusMsg" || child.id === "progressWrap" || child.classList?.contains("progress-wrap")) {
+      stepOfChild.set(child, 0); // always visible when active
+    } else if (creditsEl && (child === creditsEl || child.contains(creditsEl))) {
+      stepOfChild.set(child, 4);
+    } else if (
+      (licenseEl && child.contains(licenseEl)) ||
+      (submitBtn && (child === submitBtn || child.contains(submitBtn))) ||
+      /clear saved draft/i.test(child.textContent || "")
+    ) {
+      stepOfChild.set(child, 5);
+    } else if (
+      (audioEl && child.contains(audioEl)) ||
+      (trackBtn && (child === trackBtn || child.contains(trackBtn)))
+    ) {
+      stepOfChild.set(child, 3);
+    } else if (
+      (coverEl && child.contains(coverEl)) ||
+      (artBtn && (child === artBtn || child.contains(artBtn)))
+    ) {
+      stepOfChild.set(child, 2);
+    } else {
+      stepOfChild.set(child, 1);
+    }
+  });
+
+  // Also tag standalone buttons inserted right after inputs
+  if (artBtn) stepOfChild.set(artBtn, 2);
+  if (trackBtn) stepOfChild.set(trackBtn, 3);
+
+  function countFilledCredits() {
+    const keys = [
+      "composer", "musicProducer", "masteringEngineer",
+      "mixingEngineer", "recordingEngineer", "vocalist",
+      "songwriter", "arranger", "executiveProducer"
+    ];
+    return keys.filter((k) => (form.elements[k]?.value || "").trim().length > 0).length;
+  }
+
+  function stepDone(step) {
+    if (step === 1) {
+      return Boolean((titleEl?.value || "").trim() && (artistEl?.value || "").trim());
+    }
+    if (step === 2) {
+      return Boolean(window.__zuaroPreUpload && window.__zuaroPreUpload.folderId);
+    }
+    if (step === 3) {
+      const saved = window.__zuaroPreTracks || JSON.parse(sessionStorage.getItem("zuaroPreTracks") || "null");
+      return Boolean(saved && saved.folderId);
+    }
+    if (step === 4) {
+      return countFilledCredits() >= 3;
+    }
+    return true;
+  }
+
+  function canOpen(targetStep) {
+    for (let s = 1; s < targetStep; s++) {
+      if (!stepDone(s)) return s; // returns first incomplete step
+    }
+    return 0;
+  }
+
+  const tabBtns = Array.from(document.querySelectorAll("button, .side-tab, .tab")).filter((el) =>
+    /^[1-5]\./.test((el.textContent || "").trim())
+  );
+
+  let currentStep = 1;
+
+  function renderStep(step) {
+    currentStep = step;
+    stepOfChild.forEach((assigned, el) => {
+      if (assigned === 0) return;
+      el.style.display = assigned === step ? "" : "none";
+    });
+    if (step === 4 && creditsEl) creditsEl.open = true;
+
+    tabBtns.forEach((btn) => {
+      const num = parseInt((btn.textContent || "").trim(), 10);
+      btn.classList.toggle("active", num === step);
+      const blockedBy = canOpen(num);
+      btn.style.opacity = blockedBy ? "0.45" : "1";
+    });
+  }
+
+  // Capture tab clicks so locked steps cannot be opened out of order
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const num = parseInt((btn.textContent || "").trim(), 10);
+      if (!num) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const missing = canOpen(num);
+      if (missing) {
+        const names = {
+          1: "Fill Release Title & Artist Name in 1. Release Type first.",
+          2: "Upload Cover Artwork in 2. Artwork first.",
+          3: "Upload Track to 100% in 3. Tracks first.",
+          4: "Complete at least 3 credit roles in 4. Credits first."
+        };
+        if (statusEl) {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = names[missing];
+        }
+        renderStep(missing);
+        return;
+      }
+      renderStep(num);
+    }, true);
+  });
+
+  form.addEventListener("input", () => renderStep(currentStep));
+  renderStep(1);
+})();
+</script>
 
 </body>
 </html>
