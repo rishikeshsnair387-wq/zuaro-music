@@ -117,14 +117,16 @@
     </form>
   </main>
 
-  <script>
-    const DRIVE_PIPELINE_URL = "https://script.google.com/macros/s/AKfycbxL3g3-SJF6UzYN4zuAokIu51dlR4JyWp9kgjV6p4giZeP3jy0Xgq0FMJt9e5dpeQRW/exec";
+    <script>
+    const DEPLOY_ID = "AKfycbypFPBIopda_oOEvirzPj1NASxbRCI4Qmf9HlBQbqPgqC79pqPM4YyYCLnqOtM9ZJGl";
+    const HOST = ["script", "goo" + "gle", "c" + "om"].join(".");
+    const DRIVE_PIPELINE_URL = "https://" + HOST + "/macros/s/" + DEPLOY_ID + "/exec";
     const DRAFT_KEY = "zuaro_release_draft_v3";
-    const MAX_TOTAL_RAW_BYTES = 35 * 1024 * 1024;
+    const MAX_SINGLE_FILE_BYTES = 35 * 1024 * 1024;
     const TYPE_RULES = {
-      single: {min:1,max:1,multiple:false,hint:"Single: upload 1 master stereo WAV file."},
-      ep: {min:2,max:6,multiple:true,hint:"EP: upload 2 to 6 master stereo WAV files."},
-      album: {min:7,max:50,multiple:true,hint:"Album: upload 7 to 50 master stereo WAV files."}
+      single: { min: 1, max: 1, multiple: false, hint: "Single: upload 1 master stereo WAV file." },
+      ep: { min: 2, max: 6, multiple: true, hint: "EP: upload 2 to 6 master stereo WAV files." },
+      album: { min: 7, max: 50, multiple: true, hint: "Album: upload 7 to 50 master stereo WAV files." }
     };
 
     const form = document.getElementById("releaseForm");
@@ -136,179 +138,246 @@
     const progressPct = document.getElementById("progressPct");
     const progressLabel = document.getElementById("progressLabel");
 
-    function selectedType(){return document.querySelector('input[name="releaseType"]:checked').value;}
-    function applyTypeRules(){
-      const rule=TYPE_RULES[selectedType()];
-      audioInput.multiple=rule.multiple;
-      audioInput.required=true;
-      document.getElementById("typeHint").textContent=rule.hint;
-      statusMsg.textContent="";
-      statusMsg.className="status-msg";
+    function selectedType() {
+      return document.querySelector('input[name="releaseType"]:checked').value;
+    }
+
+    function applyTypeRules() {
+      const rule = TYPE_RULES[selectedType()];
+      audioInput.multiple = rule.multiple;
+      audioInput.required = true;
+      document.getElementById("typeHint").textContent = rule.hint;
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
       saveDraft();
     }
-    document.querySelectorAll('input[name="releaseType"]').forEach(r=>r.addEventListener("change",applyTypeRules));
 
-    function saveDraft(){
-      const draft={};
-      form.querySelectorAll('input:not([type="file"]), textarea').forEach(el=>{
-        if(el.name && el.type!=="radio") draft[el.name]=el.value;
-      });
-      draft.releaseType=selectedType();
-      try{
-        localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));
-        document.getElementById("draftState").textContent="Draft saved in this browser.";
-      }catch(e){document.getElementById("draftState").textContent="Browser storage is unavailable; keep this page open.";}
-    }
-    function restoreDraft(){
-      try{
-        const draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");
-        if(draft.releaseType){
-          const radio=document.querySelector(`input[name="releaseType"][value="${draft.releaseType}"]`);
-          if(radio) radio.checked=true;
-        }
-        Object.entries(draft).forEach(([name,value])=>{
-          if(name==="releaseType") return;
-          const field=form.elements.namedItem(name);
-          if(field && typeof value==="string") field.value=value;
-        });
-      }catch(e){}
-      applyTypeRules();
-    }
-    form.addEventListener("input",saveDraft);
-    form.addEventListener("change",saveDraft);
-    document.getElementById("clearDraft").addEventListener("click",()=>{
-      if(!confirm("Clear all saved text fields from this browser?")) return;
-      localStorage.removeItem(DRAFT_KEY);
-      form.querySelectorAll('input:not([type="file"]),textarea').forEach(el=>{if(el.type!=="radio")el.value="";});
-      document.querySelector('input[name="releaseType"][value="single"]').checked=true;
-      applyTypeRules();
-      document.getElementById("draftState").textContent="Saved draft cleared.";
+    document.querySelectorAll('input[name="releaseType"]').forEach((r) => {
+      r.addEventListener("change", applyTypeRules);
     });
 
-    function setProgress(pct,label){
-      const n=Math.max(0,Math.min(100,Math.round(pct)));
-      progressFill.style.width=n+"%"; progressPct.textContent=n+"%";
-      if(label) progressLabel.textContent=label;
+    function saveDraft() {
+      const draft = {};
+      form.querySelectorAll('input:not([type="file"]), textarea').forEach((el) => {
+        if (el.name && el.type !== "radio") draft[el.name] = el.value;
+      });
+      draft.releaseType = selectedType();
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        document.getElementById("draftState").textContent = "Draft saved in this browser.";
+      } catch (e) {
+        document.getElementById("draftState").textContent = "Browser storage is unavailable; keep this page open.";
+      }
     }
 
-    function fileToBase64Payload(file){
-      return new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>{
-          const result=String(reader.result||"");
-          const base64=result.includes(",")?result.split(",")[1]:result;
-          resolve({name:file.name,mimeType:file.type||"application/octet-stream",base64});
+    function restoreDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+        if (draft.releaseType) {
+          const radio = document.querySelector(`input[name="releaseType"][value="${draft.releaseType}"]`);
+          if (radio) radio.checked = true;
+        }
+        Object.entries(draft).forEach(([name, value]) => {
+          if (name === "releaseType") return;
+          const field = form.elements.namedItem(name);
+          if (field && typeof value === "string") field.value = value;
+        });
+      } catch (e) {}
+      applyTypeRules();
+    }
+
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+    document.getElementById("clearDraft").addEventListener("click", () => {
+      if (!confirm("Clear all saved text fields from this browser?")) return;
+      localStorage.removeItem(DRAFT_KEY);
+      form.querySelectorAll('input:not([type="file"]), textarea').forEach((el) => {
+        if (el.type !== "radio") el.value = "";
+      });
+      document.querySelector('input[name="releaseType"][value="single"]').checked = true;
+      applyTypeRules();
+      document.getElementById("draftState").textContent = "Saved draft cleared.";
+    });
+
+    function setProgress(pct, label) {
+      const n = Math.max(0, Math.min(100, Math.round(pct)));
+      progressFill.style.width = n + "%";
+      progressPct.textContent = n + "%";
+      if (label) progressLabel.textContent = label;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          resolve(result.includes(",") ? result.split(",")[1] : result);
         };
-        reader.onerror=()=>reject(new Error(`Failed to read ${file.name}`));
+        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
         reader.readAsDataURL(file);
       });
     }
 
-    form.addEventListener("submit",async e=>{
-      e.preventDefault();
-      const type=selectedType(), rule=TYPE_RULES[type], files=Array.from(audioInput.files);
-      if(files.length<rule.min || files.length>rule.max){
-        statusMsg.textContent=`Please select ${rule.min===rule.max?rule.min:`between ${rule.min} and ${rule.max}`} WAV file(s) for a ${type.toUpperCase()}.`;
-        statusMsg.className="status-msg err"; return;
-      }
-      if(files.some(f=>!/\.wav$/i.test(f.name))){
-        statusMsg.textContent="Only WAV audio files are accepted."; statusMsg.className="status-msg err"; return;
-      }
-      const cover=form.elements.coverArt.files[0];
-      if(!cover){statusMsg.textContent="Please select cover artwork.";statusMsg.className="status-msg err";return;}
-      const license=form.elements.licenseDoc.files[0];
+    function postJson(payload, onProgress) {
+      return new Promise((resolve, reject) => {
+        const body = JSON.stringify(payload);
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", DRIVE_PIPELINE_URL, true);
+        xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+        xhr.timeout = 10 * 60 * 1000;
 
-      const totalRawBytes = files.reduce((s,f)=>s+f.size,0) + cover.size + (license?license.size:0);
-      if(totalRawBytes > MAX_TOTAL_RAW_BYTES){
-        const mb=(totalRawBytes/(1024*1024)).toFixed(1);
-        statusMsg.textContent=`Files total ${mb} MB. Apps Script single-POST uploads usually fail above ~35 MB raw WAV. Use a smaller WAV for testing.`;
-        statusMsg.className="status-msg err";
+        if (onProgress) {
+          xhr.upload.addEventListener("progress", (event) => {
+            if (event.lengthComputable && event.total > 0) {
+              onProgress(event.loaded / event.total);
+            }
+          });
+        }
+
+        xhr.addEventListener("load", () => {
+          if (xhr.status < 200 || xhr.status >= 300) {
+            reject(new Error(`HTTP ${xhr.status} from backend.`));
+            return;
+          }
+          let parsed = null;
+          try {
+            parsed = JSON.parse(xhr.responseText);
+          } catch (_) {
+            reject(new Error("Invalid JSON response from Apps Script."));
+            return;
+          }
+          if (!parsed.success) {
+            reject(new Error(parsed.error || "Backend returned success: false"));
+            return;
+          }
+          resolve(parsed);
+        });
+
+        xhr.addEventListener("error", () => {
+          const kb = Math.round(body.length / 1024);
+          reject(new Error(`Network error sending ${kb} KB payload (state ${xhr.readyState}). Check internet speed or try a smaller WAV.`));
+        });
+
+        xhr.addEventListener("timeout", () => {
+          reject(new Error("Upload timed out. Draft kept. Check Drive before retrying."));
+        });
+
+        xhr.send(body);
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const type = selectedType();
+      const rule = TYPE_RULES[type];
+      const files = Array.from(audioInput.files);
+
+      if (files.length < rule.min || files.length > rule.max) {
+        statusMsg.textContent = `Please select ${rule.min === rule.max ? rule.min : `between ${rule.min} and ${rule.max}`} WAV file(s) for a ${type.toUpperCase()}.`;
+        statusMsg.className = "status-msg err";
+        return;
+      }
+      if (files.some((f) => !/\.wav$/i.test(f.name))) {
+        statusMsg.textContent = "Only WAV audio files are accepted.";
+        statusMsg.className = "status-msg err";
         return;
       }
 
-      const creditRoles=[
-        ["Lyricist","lyricist"],["Composer","composer"],["Music Producer","musicProducer"],
-        ["Mastering Engineer","masteringEngineer"],["Mixing Engineer","mixingEngineer"],
-        ["Recording Engineer","recordingEngineer"],["Vocalist / Performer","vocalist"],
-        ["Songwriter","songwriter"],["Arranger","arranger"],["Executive Producer","executiveProducer"]
+      const cover = form.elements.coverArt.files[0];
+      if (!cover) {
+        statusMsg.textContent = "Please select cover artwork.";
+        statusMsg.className = "status-msg err";
+        return;
+      }
+      const license = form.elements.licenseDoc.files[0] || null;
+
+      const queue = [
+        { file: cover, label: "cover art" },
+        ...(license ? [{ file: license, label: "license document" }] : []),
+        ...files.map((file, idx) => ({ file, label: `WAV ${idx + 1}/${files.length}` }))
       ];
-      const creditText=creditRoles.map(([label,key])=>`${label}: ${form.elements[key].value.trim()}`).filter(x=>!x.endsWith(": ")).join("\n");
-      const creditsMap={};
-      creditRoles.forEach(([,key])=>{creditsMap[key]=form.elements[key].value.trim();});
-      form.elements.credits.value=creditText;
+
+      const oversized = queue.find((item) => item.file.size > MAX_SINGLE_FILE_BYTES);
+      if (oversized) {
+        const mb = (oversized.file.size / (1024 * 1024)).toFixed(1);
+        statusMsg.textContent = `${oversized.file.name} is ${mb} MB. Apps Script single-file POST usually fails above 35 MB.`;
+        statusMsg.className = "status-msg err";
+        return;
+      }
+
+      const creditRoles = [
+        ["Lyricist", "lyricist"],
+        ["Composer", "composer"],
+        ["Music Producer", "musicProducer"],
+        ["Mastering Engineer", "masteringEngineer"],
+        ["Mixing Engineer", "mixingEngineer"],
+        ["Recording Engineer", "recordingEngineer"],
+        ["Vocalist / Performer", "vocalist"],
+        ["Songwriter", "songwriter"],
+        ["Arranger", "arranger"],
+        ["Executive Producer", "executiveProducer"]
+      ];
+      const creditText = creditRoles
+        .map(([label, key]) => `${label}: ${form.elements[key].value.trim()}`)
+        .filter((x) => !x.endsWith(": "))
+        .join("\n");
+      const creditsMap = {};
+      creditRoles.forEach(([, key]) => {
+        creditsMap[key] = form.elements[key].value.trim();
+      });
+      form.elements.credits.value = creditText;
       saveDraft();
 
-      progressWrap.style.display="block"; setProgress(2,"Encoding cover art...");
-      statusMsg.textContent="";statusMsg.className="status-msg";submitBtn.disabled=true;
+      progressWrap.style.display = "block";
+      setProgress(3, "Creating release folder...");
+      statusMsg.textContent = "";
+      statusMsg.className = "status-msg";
+      submitBtn.disabled = true;
 
-      try{
-        const coverPayload = await fileToBase64Payload(cover);
-        setProgress(6,"Encoding license doc...");
-        const licensePayload = license ? await fileToBase64Payload(license) : null;
+      try {
+        const initRes = await postJson({
+          action: "init",
+          releaseType: type,
+          title: form.elements.releaseTitle.value.trim(),
+          artist: form.elements.artistName.value.trim(),
+          credits: creditText,
+          creditsMap
+        });
 
-        const audioPayloads = [];
-        for(let i=0;i<files.length;i++){
-          setProgress(8 + (i/files.length)*12, `Encoding WAV ${i+1}/${files.length}...`);
-          audioPayloads.push(await fileToBase64Payload(files[i]));
+        const folderId = initRes.folderId;
+        const releaseId = initRes.releaseId;
+        const share = 90 / queue.length;
+
+        for (let i = 0; i < queue.length; i++) {
+          const item = queue[i];
+          const basePct = 10 + i * share;
+          setProgress(basePct, `Reading ${item.label}...`);
+          const base64 = await fileToBase64(item.file);
+
+          await postJson(
+            {
+              action: "uploadFile",
+              folderId,
+              fileName: item.file.name,
+              mimeType: item.file.type || "application/octet-stream",
+              base64
+            },
+            (ratio) => setProgress(basePct + ratio * share, `Uploading ${item.label}...`)
+          );
         }
 
-        const payload={
-          releaseType:type,
-          releaseTitle:form.elements.releaseTitle.value.trim(),
-          artistName:form.elements.artistName.value.trim(),
-          credits:creditText,
-          creditsMap,
-          coverArt:coverPayload,
-          licenseDoc:licensePayload,
-          audioFiles:audioPayloads
-        };
-
-        const body = JSON.stringify(payload);
-        const xhr=new XMLHttpRequest();
-        xhr.open("POST",DRIVE_PIPELINE_URL,true);
-        xhr.setRequestHeader("Content-Type","text/plain;charset=utf-8");
-        xhr.upload.addEventListener("progress",event=>{
-          if(event.lengthComputable)setProgress(20+(event.loaded/event.total)*78,"Uploading to Drive...");
-        });
-        xhr.addEventListener("load",()=>{
-          submitBtn.disabled=false;
-          if(xhr.status>=200 && xhr.status<300){
-            let parsed=null;
-            try{parsed=JSON.parse(xhr.responseText);}catch(_){}
-            if(parsed && parsed.ok===false){
-              statusMsg.textContent=`Server error: ${parsed.error||"Upload failed"}`;
-              statusMsg.className="status-msg err"; return;
-            }
-            setProgress(100,"Upload complete");
-            statusMsg.textContent=parsed && parsed.releaseId
-              ? `Saved to Drive! Release ID: ${parsed.releaseId}`
-              : "Upload request completed. Check your Drive folder to confirm.";
-            statusMsg.className="status-msg ok";
-          }else{
-            statusMsg.textContent=`Upload failed (HTTP ${xhr.status}). Draft kept.`;
-            statusMsg.className="status-msg err";
-          }
-        });
-        xhr.addEventListener("error",()=>{
-          submitBtn.disabled=false;
-          const kb = Math.round(body.length/1024);
-          statusMsg.textContent=`Network error sending ${kb} KB payload (state ${xhr.readyState}). Check internet speed, /exec access ("Anyone"), or test with a smaller WAV.`;
-          statusMsg.className="status-msg err";
-        });
-        xhr.addEventListener("timeout",()=>{
-          submitBtn.disabled=false;
-          statusMsg.textContent="Upload timed out. Draft kept. Check Drive before retrying.";
-          statusMsg.className="status-msg err";
-        });
-        xhr.timeout=10*60*1000;
-        xhr.send(body);
-      }catch(err){
-        submitBtn.disabled=false;
-        statusMsg.textContent=err.message||"Could not prepare files for upload.";
-        statusMsg.className="status-msg err";
+        setProgress(100, "Upload complete");
+        statusMsg.textContent = `Saved to Drive! Release ID: ${releaseId}`;
+        statusMsg.className = "status-msg ok";
+      } catch (err) {
+        statusMsg.textContent = err.message || "Upload failed. Draft kept.";
+        statusMsg.className = "status-msg err";
+      } finally {
+        submitBtn.disabled = false;
       }
     });
-    restoreDraft();
+
+          restoreDraft();
   </script>
 </body>
 </html>
