@@ -464,6 +464,53 @@
       formEl.addEventListener("submit", () => openTab("rights"));
       openTab("type");
     })();
+     (function lockTracksUntilArtwork() {
+      const coverEl = document.getElementById("coverArt");
+      const audioEl = document.getElementById("audioFiles");
+      const tracksTab = document.querySelector('#sidebarTabs .side-tab[data-tab="tracks"]');
+      const artworkTab = document.querySelector('#sidebarTabs .side-tab[data-tab="artwork"]');
+      if (!coverEl || !audioEl) return;
+
+      const note = document.createElement("p");
+      note.id = "trackLockNote";
+      note.className = "hint";
+      audioEl.insertAdjacentElement("afterend", note);
+
+      function syncTrackLock() {
+        const hasArtwork = Boolean(coverEl.files && coverEl.files.length > 0);
+        const hasTracks = Boolean(audioEl.files && audioEl.files.length > 0);
+        audioEl.disabled = !hasArtwork;
+
+        if (tracksTab) {
+          tracksTab.style.opacity = hasArtwork ? "1" : "0.45";
+          tracksTab.title = hasArtwork ? "" : "Upload cover artwork first";
+        }
+
+        if (hasArtwork) {
+          note.style.color = "#4ade80";
+          note.textContent = `Artwork ready (${coverEl.files[0].name}). Track upload unlocked.`;
+        } else if (hasTracks) {
+          note.style.color = "#fbbf24";
+          note.textContent = `Kept ${audioEl.files.length} selected WAV file(s). Re-select cover artwork in 2. Artwork to unlock.`;
+        } else {
+          note.style.color = "#fbbf24";
+          note.textContent = "Upload cover artwork in 2. Artwork first to unlock WAV track upload.";
+        }
+      }
+
+      if (tracksTab) {
+        tracksTab.addEventListener("click", (e) => {
+          if (!coverEl.files || coverEl.files.length === 0) {
+            e.stopImmediatePropagation();
+            if (artworkTab) artworkTab.click();
+          }
+        }, true);
+      }
+
+      coverEl.addEventListener("change", syncTrackLock);
+      audioEl.addEventListener("change", syncTrackLock);
+      syncTrackLock();
+    })();
 
   </script>
 </body>
