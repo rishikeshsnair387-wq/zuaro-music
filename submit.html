@@ -377,9 +377,10 @@
         }
 
 
-        setProgress(100, "Upload complete");
-        statusMsg.textContent = `Saved to Drive! Release ID: ${releaseId}`;
-        statusMsg.className = "status-msg ok";
+          setProgress(100, "Upload complete");
+           statusMsg.textContent = `Submitted for quality check! Release ID: ${releaseId}`;
+           statusMsg.className = "status-msg ok";
+
       } catch (err) {
         statusMsg.textContent = err.message || "Upload failed. Draft kept.";
         statusMsg.className = "status-msg err";
