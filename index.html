@@ -279,7 +279,35 @@
       color: var(--muted);
       font-size: 0.88rem;
       text-align: center;
-    }
+    }.z-hero-video-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.z-hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.z-hero-video-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 12, 20, 0.62);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.z-hero-video-box > *:not(.z-hero-bg-video) {
+  position: relative;
+  z-index: 2;
+}
+
   </style>
 </head>
 <body>
@@ -298,7 +326,10 @@
   </header>
 
   <main>
-    <section class="hero" style="border-top: none;">
+        <section class="hero z-hero-video-box" style="border-top: none;">
+      <video class="z-hero-bg-video" autoplay muted loop playsinline preload="auto">
+      <source src="/hero.mp4" type="video/mp4" />
+      </video>
       <div class="container">
         <span class="eyebrow">ZUARO Music Distribution · India &amp; Worldwide</span>
         <h1>Release globally in 3 to 7 days. Keep 100% ownership.</h1>
