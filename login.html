@@ -113,6 +113,7 @@
     );
     const {
       getAuth,
+   onAuthStateChanged,
       GoogleAuthProvider,
       signInWithPopup,
       RecaptchaVerifier,
@@ -135,7 +136,13 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const statusEl = document.getElementById("status");
-    const NEXT_PAGE = "submit.html";
+    const NEXT_PAGE = "/dashboard";
+
+onAuthStateChanged(auth, (user) => {
+  if (user && document.getElementById("step-password").classList.contains("hidden")) {
+    window.location.replace(NEXT_PAGE);
+  }
+});
 
     let confirmationResult = null;
     const recaptcha = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
