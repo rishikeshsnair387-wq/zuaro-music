@@ -511,6 +511,136 @@
       audioEl.addEventListener("change", syncTrackLock);
       syncTrackLock();
     })();
+    (function setupInstantArtworkUpload() {
+      const coverEl = document.getElementById("coverArt");
+      const audioEl = document.getElementById("audioFiles");
+      const formEl = document.getElementById("releaseForm");
+      const tracksTab = document.querySelector('#sidebarTabs .side-tab[data-tab="tracks"]');
+      const artworkTab = document.querySelector('#sidebarTabs .side-tab[data-tab="artwork"]');
+      if (!coverEl || !audioEl || !formEl) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "uploadArtBtn";
+      btn.textContent = "Upload Artwork";
+      btn.style.cssText = "margin-top:10px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;";
+
+      const msg = document.createElement("p");
+      msg.id = "artUploadStatus";
+      msg.className = "hint";
+      msg.style.marginTop = "8px";
+
+      coverEl.insertAdjacentElement("afterend", btn);
+      btn.insertAdjacentElement("afterend", msg);
+
+      let uploadedArt = null;
+
+      function applyUploadedLock() {
+        const done = Boolean(uploadedArt && coverEl.files[0] && uploadedArt.name === coverEl.files[0].name);
+        audioEl.disabled = !done;
+        if (tracksTab) {
+          tracksTab.style.opacity = done ? "1" : "0.45";
+          tracksTab.title = done ? "" : "Upload artwork first";
+        }
+        const trackNote = document.getElementById("trackLockNote");
+        if (trackNote) {
+          trackNote.style.color = done ? "#4ade80" : "#fbbf24";
+          trackNote.textContent = done
+            ? `Artwork uploaded (${uploadedArt.name}). WAV track upload unlocked.`
+            : "Tap 'Upload Artwork' inside 2. Artwork first to unlock WAV upload.";
+        }
+      }
+
+      if (tracksTab) {
+        tracksTab.addEventListener("click", (e) => {
+          const done = Boolean(uploadedArt && coverEl.files[0] && uploadedArt.name === coverEl.files[0].name);
+          if (!done) {
+            e.stopImmediatePropagation();
+            if (artworkTab) artworkTab.click();
+          }
+        }, true);
+      }
+
+      coverEl.addEventListener("change", () => {
+        uploadedArt = null;
+        msg.style.color = "var(--muted)";
+        msg.textContent = coverEl.files[0]
+          ? "Ready. Tap 'Upload Artwork' to send it to Drive."
+          : "";
+        applyUploadedLock();
+      });
+
+      btn.addEventListener("click", async () => {
+        const file = coverEl.files[0];
+        if (!file) {
+          msg.style.color = "#f87171";
+          msg.textContent = "Select a JPG or PNG cover image first.";
+          return;
+        }
+        if (file.size > MAX_SINGLE_FILE_BYTES) {
+          msg.style.color = "#f87171";
+          msg.textContent = "Artwork is over the 35 MB single-file limit.";
+          return;
+        }
+
+        btn.disabled = true;
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Creating release folder...";
+
+        try {
+          const title = formEl.elements.releaseTitle.value.trim() || "Untitled Release";
+          const artist = formEl.elements.artistName.value.trim() || "Unknown Artist";
+          const initRes = await postJson({
+            action: "init",
+            releaseType: selectedType(),
+            title,
+            artist,
+            credits: formEl.elements.credits.value || "",
+            creditsMap: {}
+          });
+
+          const folderId = initRes.folderId;
+          const releaseId = initRes.releaseId;
+          const base64 = await fileToBase64(file);
+          const CHUNK_SIZE = 400000;
+          const uploadId = `art_${Date.now()}`;
+          const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
+
+          for (let c = 0; c < totalChunks; c++) {
+            const pct = Math.round(((c + 1) / (totalChunks + 1)) * 100);
+            msg.textContent = `Uploading artwork... ${pct}% (${c + 1}/${totalChunks})`;
+            await postJson({
+              action: "uploadChunk",
+              folderId,
+              uploadId,
+              index: c,
+              chunk: base64.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE)
+            });
+          }
+
+          await postJson({
+            action: "finishFile",
+            folderId,
+            uploadId,
+            fileName: file.name,
+            mimeType: file.type || "image/jpeg"
+          });
+
+          uploadedArt = { name: file.name, folderId, releaseId };
+          window.__zuaroPreUpload = uploadedArt;
+          msg.style.color = "#4ade80";
+          msg.textContent = `Artwork uploaded! Release ID: ${releaseId} · 3. Tracks is now unlocked.`;
+          applyUploadedLock();
+        } catch (err) {
+          msg.style.color = "#f87171";
+          msg.textContent = err.message || "Artwork upload failed. Retry.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      applyUploadedLock();
+    })();
 
   </script>
 </body>
