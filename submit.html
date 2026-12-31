@@ -625,16 +625,11 @@
       }
       const license = form.elements.licenseDoc.files[0] || null;
 
-    const pre = window.__zuaroPreUpload;
-    const sameArt = Boolean(pre && pre.folderId && pre.releaseId && pre.name === cover.name);
-    const preTracks = window.__zuaroPreTracks;
-    const trackKey = files.map((f) => `${f.name}:${f.size}`).join("|");
-    const sameTracks = Boolean(preTracks && preTracks.folderId === (pre && pre.folderId) && preTracks.key === trackKey);
-    const queue = [
-      ...(!sameArt ? [{ file: cover, label: "cover art" }] : []),
-      ...(license ? [{ file: license, label: "license document" }] : []),
-      ...(!sameTracks ? files.map((file, idx) => ({ file, label: `WAV side ${idx + 1}/${files.length}` })) : [])
-    ];
+      const queue = [
+        { file: cover, label: "cover art" },
+        ...(license ? [{ file: license, label: "license document" }] : []),
+        ...files.map((file, idx) => ({ file, label: `WAV ${idx + 1}/${files.length}` }))
+      ];
 
       const oversized = queue.find((item) => item.file.size > MAX_SINGLE_FILE_BYTES);
       if (oversized) {
@@ -684,21 +679,18 @@
       submitBtn.disabled = true;
 
       try {
-            let folderId = (pre && pre.folderId) || (preTracks && preTracks.folderId) || "";
-    let releaseId = (pre && pre.releaseId) || (preTracks && preTracks.releaseId) || "";
-    if (!folderId || !releaseId) {
-      const initRes = await postJson({
-        action: "init",
-        releaseType: type,
-        title: form.elements.releaseTitle.value.trim(),
-        artist: form.elements.artistName.value.trim(),
-        credits: creditText,
-        creditsMap
-      });
-      folderId = initRes.folderId;
-      releaseId = initRes.releaseId;
-    }
-    const share = queue.length ? 90 / queue.length : 90;
+        const initRes = await postJson({
+          action: "init",
+          releaseType: type,
+          title: form.elements.releaseTitle.value.trim(),
+          artist: form.elements.artistName.value.trim(),
+          credits: creditText,
+          creditsMap
+        });
+
+        const folderId = initRes.folderId;
+        const releaseId = initRes.releaseId;
+        const share = 90 / queue.length;
 
                         const CHUNK_SIZE = 2000000;
         for (let i = 0; i < queue.length; i++) {
@@ -974,139 +966,10 @@
         } finally {
           btn.disabled = false;
         }
+      });
 
       applyUploadedLock();
-})();
-(function setupInstantTrackUpload() {
-  const audioEl = document.getElementById("audioFiles");
-  const statusEl = document.getElementById("statusMsg");
-  const nextTabs = Array.from(
-    document.querySelectorAll('#sidebarTabs .side-tab[data-tab="credits"], #sidebarTabs .side-tab[data-tab="rights"]')
-  );
-  if (!audioEl) return;
-
-  const tBtn = document.createElement("button");
-  tBtn.type = "button";
-  tBtn.id = "uploadTrackBtn";
-  tBtn.textContent = "Upload Track";
-  tBtn.style.cssText =
-    "margin-top:10px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;";
-  audioEl.insertAdjacentElement("afterend", tBtn);
-
-  function isTrackDone() {
-    const pre = window.__zuaroPreUpload;
-    const saved = window.__zuaroPreTracks || JSON.parse(sessionStorage.getItem("zuaroPreTracks") || "null");
-    const files = Array.from(audioEl.files || []);
-    const key = files.map((f) => `${f.name}:${f.size}`).join("|");
-    return Boolean(pre && saved && saved.folderId === pre.folderId && key && saved.key === key);
-  }
-
-  function syncNextLock() {
-    const unlocked = isTrackDone();
-    nextTabs.forEach((tab) => {
-      tab.style.opacity = unlocked ? "1" : "0.45";
-      tab.title = unlocked ? "" : "Upload track to 100% first";
-    });
-  }
-
-  nextTabs.forEach((tab) => {
-    tab.addEventListener("click", (e) => {
-      if (!isTrackDone()) {
-        e.stopImmediatePropagation();
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = "Tap Upload Track and wait until 100% before moving next.";
-      }
-    }, true);
-  });
-
-  audioEl.addEventListener("change", syncNextLock);
-  syncNextLock();
-
-  tBtn.addEventListener("click", async () => {
-    const pre = window.__zuaroPreUpload;
-    if (!pre || !pre.folderId || !pre.releaseId) {
-      statusEl.style.color = "#f87171";
-      statusEl.textContent = "Tap Upload Artwork inside 2. Artwork first.";
-      return;
-    }
-    const files = Array.from(audioEl.files || []);
-    if (!files.length) {
-      statusEl.style.color = "#f87171";
-      statusEl.textContent = "Select WAV file(s) first.";
-      return;
-    }
-
-    const trackKey = files.map((f) => `${f.name}:${f.size}`).join("|");
-    if (isTrackDone()) {
-      statusEl.style.color = "#4ade80";
-      statusEl.textContent = `100% · Track already uploaded! Release ID: ${pre.releaseId}`;
-      syncNextLock();
-      return;
-    }
-
-    tBtn.disabled = true;
-    statusEl.style.color = "var(--accent)";
-    if (typeof progressWrap !== "undefined") progressWrap.style.display = "block";
-    if (typeof setProgress === "function") setProgress(0, "Uploading track 0%...");
-
-    try {
-      const CHUNK_SIZE = 2000000;
-      const share = 100 / files.length;
-
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const basePct = i * share;
-        const base64 = await fileToBase64(file);
-        const uploadId = `trk_${Date.now()}_${i}`;
-        const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
-        let doneChunks = 0;
-
-        for (let c = 0; c < totalChunks; c += 2) {
-          const batch = [c, c + 1].filter((idx) => idx < totalChunks);
-          await Promise.all(
-            batch.map(async (idx) => {
-              await postJson({
-                action: "uploadChunk",
-                folderId: pre.folderId,
-                uploadId,
-                index: idx,
-                chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
-              });
-              doneChunks++;
-              const pct = Math.min(99, Math.round(basePct + (doneChunks / (totalChunks + 1)) * share));
-              if (typeof setProgress === "function") setProgress(pct, `Uploading track ${i + 1}/${files.length}... ${pct}%`);
-              statusEl.textContent = `Uploading track ${i + 1}/${files.length}... ${pct}%`;
-            })
-          );
-        }
-
-        await postJson({
-          action: "finishFile",
-          folderId: pre.folderId,
-          uploadId,
-          fileName: file.name,
-          mimeType: file.type || "application/octet-stream"
-        });
-      }
-
-      window.__zuaroPreTracks = {
-        folderId: pre.folderId,
-        releaseId: pre.releaseId,
-        key: trackKey
-      };
-      sessionStorage.setItem("zuaroPreTracks", JSON.stringify(window.__zuaroPreTracks));
-      if (typeof setProgress === "function") setProgress(100, "Track upload complete (100%)");
-      statusEl.style.color = "#4ade80";
-      statusEl.textContent = `100% · Track uploaded! Next steps unlocked. Release ID: ${pre.releaseId}`;
-      syncNextLock();
-    } catch (err) {
-      statusEl.style.color = "#f87171";
-      statusEl.textContent = err.message || "Track upload failed. Retry.";
-    } finally {
-      tBtn.disabled = false;
-    }
-  });
-})();
+    })();
 
   </script>  <script type="module">
     const { initializeApp } = await import(
@@ -1191,286 +1054,7 @@
     }
   })();
 </script>
-<script>
-(function strictFiveStepWizard() {
-  const form = document.getElementById("releaseForm");
-  const statusEl = document.getElementById("statusMsg");
-  if (!form) return;
-    const detectedUrl = "https://script.google.com/macros/s/AKfycbypFPBIopda_oOEvirzPj1NASxbRCI4Qmf9HlBQbqPgqC79pqPM4YyYCLnqOtM9ZJGl/exec";
 
-  async function apiPost(payload) {
-    if (typeof window.postJson === "function") return window.postJson(payload);
-    if (!detectedUrl) throw new Error("Apps Script URL not found in page.");
-    const res = await fetch(detectedUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const text = await res.text();
-    let json = {};
-    try {
-      json = JSON.parse(text);
-    } catch {
-      throw new Error("Server returned invalid JSON.");
-    }
-    if (!res.ok || json.ok === false || json.error) {
-      throw new Error(json.error || json.message || "Upload request failed.");
-    }
-    return json;
-  }
-
-  function toBase64(file) {
-    if (typeof window.fileToBase64 === "function") return window.fileToBase64(file);
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-      reader.onerror = () => reject(new Error("Could not read file."));
-      reader.readAsDataURL(file);
-    });
-  }
-  
-  const titleEl = document.getElementById("releaseTitle");
-  const artistEl = document.getElementById("artistName");
-  const coverEl = document.getElementById("coverArt");
-  const audioEl = document.getElementById("audioFiles");
-  const licenseEl = document.getElementById("licenseDoc");
-  const creditsEl = document.getElementById("creditsSection");
-  const submitBtn = document.getElementById("submitBtn");
-
-  function ensureArtworkBtn() {
-    let btn =
-      document.getElementById("uploadArtworkBtn") ||
-      Array.from(document.querySelectorAll("button, input[type=button]")).find((b) =>
-        /upload artwork/i.test((b.textContent || b.value || "").trim())
-      );
-
-    if (!btn && coverEl) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "uploadArtworkBtn";
-      btn.textContent = "Upload Artwork";
-      btn.style.cssText =
-        "margin-top:10px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;";
-      coverEl.insertAdjacentElement("afterend", btn);
-
-      btn.addEventListener("click", async () => {
-        const file = coverEl.files && coverEl.files[0];
-        if (!file) {
-          if (statusEl) {
-            statusEl.style.color = "#f87171";
-            statusEl.textContent = "Choose cover artwork image first.";
-          }
-          return;
-        }
-        btn.disabled = true;
-        if (statusEl) {
-          statusEl.style.color = "var(--accent)";
-          statusEl.textContent = "Uploading artwork...";
-        }
-        try {
-          const checkedType = form.querySelector("input[type=radio]:checked");
-          let folderId = (window.__zuaroPreUpload && window.__zuaroPreUpload.folderId) || "";
-          let releaseId = (window.__zuaroPreUpload && window.__zuaroPreUpload.releaseId) || "";
-          if (!folderId || !releaseId) {
-            
-          const initRes = await apiPost({
-            action: "init",
-            releaseType: checkedType ? checkedType.value : "single",
-            title: (titleEl?.value || "").trim() || "New song",
-            artist: (artistEl?.value || "").trim(),
-            credits: "",
-            creditsMap: {}
-          });
-          folderId = initRes.folderId;
-          releaseId = initRes.releaseId;
-        }
-        const CHUNK_SIZE = 2000000;
-        const base64 = await toBase64(file);
-        const uploadId = `art_${Date.now()}`;
-        const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
-        for (let c = 0; c < totalChunks; c += 2) {
-          const batch = [c, c + 1].filter((idx) => idx < totalChunks);
-          await Promise.all(
-            batch.map((idx) =>
-              apiPost({
-                action: "uploadChunk",
-                folderId,
-                uploadId,
-                index: idx,
-                chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
-              })
-            )
-          );
-        }
-        await apiPost({
-          action: "finishFile",
-          folderId,
-          uploadId,
-          fileName: file.name,
-          mimeType: file.type || "image/jpeg"
-        });
-          window.__zuaroPreUpload = { name: file.name, file, folderId, releaseId };
-          if (statusEl) {
-            statusEl.style.color = "#4ade80";
-            statusEl.textContent = `Artwork uploaded! Release ID: ${releaseId}`;
-          }
-          renderStep(2);
-        } catch (err) {
-          if (statusEl) {
-            statusEl.style.color = "#f87171";
-            statusEl.textContent = err.message || "Artwork upload failed. Retry.";
-          }
-        } finally {
-          btn.disabled = false;
-        }
-      });
-    }
-    return btn;
-  }
-
-  function showWithParents(el) {
-    let cur = el;
-    while (cur && cur !== form.parentElement) {
-      if (cur.style && cur.style.display === "none") {
-        cur.style.display = "";
-      }
-      cur = cur.parentElement;
-    }
-  }
-
-  function countFilledCredits() {
-    const keys = [
-      "composer", "musicProducer", "masteringEngineer",
-      "mixingEngineer", "recordingEngineer", "vocalist",
-      "songwriter", "arranger", "executiveProducer"
-    ];
-    return keys.filter((k) => (form.elements[k]?.value || "").trim().length > 0).length;
-  }
-
-  function stepDone(step) {
-    if (step === 1) {
-      return Boolean((titleEl?.value || "").trim() && (artistEl?.value || "").trim());
-    }
-    if (step === 2) {
-      return Boolean(window.__zuaroPreUpload && window.__zuaroPreUpload.folderId);
-    }
-    if (step === 3) {
-      const saved = window.__zuaroPreTracks || JSON.parse(sessionStorage.getItem("zuaroPreTracks") || "null");
-      return Boolean(saved && saved.folderId);
-    }
-    if (step === 4) {
-      return countFilledCredits() >= 3;
-    }
-    return true;
-  }
-
-  function canOpen(targetStep) {
-    for (let s = 1; s < targetStep; s++) {
-      if (!stepDone(s)) return s;
-    }
-    return 0;
-  }
-
-  const nextBtn = document.createElement("button");
-  nextBtn.type = "button";
-  nextBtn.id = "wizardNextBtn";
-  nextBtn.style.cssText =
-    "margin-top:12px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;";
-  form.appendChild(nextBtn);
-
-  const tabBtns = Array.from(document.querySelectorAll("button, .side-tab, .tab")).filter((el) =>
-    /^[1-5]\./.test((el.textContent || "").trim())
-  );
-
-  let currentStep = 1;
-
-  function renderStep(step) {
-    currentStep = step;
-    const artBtn = ensureArtworkBtn();
-    const trackBtn = document.getElementById("uploadTrackBtn");
-
-    Array.from(form.children).forEach((child) => {
-      if (
-        child === statusEl ||
-        child === nextBtn ||
-        child.id === "progressWrap" ||
-        child.classList?.contains("progress-wrap")
-      ) {
-        child.style.display = "";
-      } else {
-        child.style.display = "none";
-      }
-    });
-
-    const targetsByStep = {
-      1: [
-        ...Array.from(form.querySelectorAll("input[type=radio]")),
-        titleEl,
-        artistEl
-      ],
-      2: [coverEl, artBtn],
-      3: [audioEl, trackBtn],
-      4: [creditsEl],
-      5: [
-        licenseEl,
-        submitBtn,
-        Array.from(document.querySelectorAll("button")).find((b) => /clear saved draft/i.test(b.textContent || ""))
-      ]
-    };
-
-    (targetsByStep[step] || []).filter(Boolean).forEach(showWithParents);
-    if (artBtn) artBtn.style.display = step === 2 ? "block" : "none";
-    if (trackBtn) trackBtn.style.display = step === 3 ? "block" : "none";
-    if (step === 4 && creditsEl) creditsEl.open = true;
-
-    tabBtns.forEach((btn) => {
-      showWithParents(btn);
-      const num = parseInt((btn.textContent || "").trim(), 10);
-      btn.classList.toggle("active", num === step);
-      btn.style.opacity = canOpen(num) ? "0.45" : "1";
-    });
-
-    if (step < 5) {
-      nextBtn.style.display = "block";
-      nextBtn.textContent = `Next: Step ${step + 1} →`;
-    } else {
-      nextBtn.style.display = "none";
-    }
-  }
-
-  function tryGoTo(target) {
-    const missing = canOpen(target);
-    if (missing) {
-      const names = {
-        1: "Fill Release Title & Artist Name in 1. Release Type first.",
-        2: "Tap Upload Artwork in 2. Artwork first.",
-        3: "Tap Upload Track and wait until 100% in 3. Tracks first.",
-        4: "Complete at least 3 credit roles in 4. Credits first."
-      };
-      if (statusEl) {
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = names[missing];
-      }
-      renderStep(missing);
-      return;
-    }
-    renderStep(target);
-  }
-
-  nextBtn.addEventListener("click", () => tryGoTo(currentStep + 1));
-
-  tabBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      const num = parseInt((btn.textContent || "").trim(), 10);
-      if (!num) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      tryGoTo(num);
-    }, true);
-  });
-
-  renderStep(1);
-})();
-</script>
 </body>
 </html>
+
