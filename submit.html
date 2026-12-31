@@ -46,6 +46,10 @@
     .draft-state{font-size:12px;color:var(--muted)}
     .clear-draft{background:transparent;color:#aab8d0;border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12px;cursor:pointer}
     @media(max-width:520px){.credits-grid{grid-template-columns:1fr}}
+        .sidebar-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .side-tab{background:var(--surface-alt);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+    .side-tab.active{background:var(--badge);border-color:var(--accent);color:var(--accent)}
+    .sec-hidden{display:none !important}
   </style>
 </head>
 <body>
@@ -54,7 +58,14 @@
     <h1>Submit Audio &amp; Rights</h1>
     <p class="subtitle">Upload a Single, EP, or Album with stereo WAV audio, 3000 × 3000 cover art, credits, and written license docs.</p>
 
-    <form id="releaseForm" class="card">
+    <form id="releaseForm" class="card">      <div class="sidebar-bar" id="sidebarTabs" role="tablist" aria-label="Submission sections">
+        <button type="button" class="side-tab active" data-tab="type">1. Release Type</button>
+        <button type="button" class="side-tab" data-tab="artwork">2. Artwork</button>
+        <button type="button" class="side-tab" data-tab="tracks">3. Tracks</button>
+        <button type="button" class="side-tab" data-tab="credits">4. Credits</button>
+        <button type="button" class="side-tab" data-tab="rights">5. Rights &amp; Submit</button>
+      </div>
+
       <div class="field">
         <label>Release Type</label>
         <div class="type-group">
@@ -408,7 +419,52 @@
       }
     });
 
-          restoreDraft();
+          restoreDraft();    (function setupSidebar() {
+      const formEl = document.getElementById("releaseForm");
+      const mapEl = (id, tab) => {
+        const node = document.getElementById(id);
+        const box = node ? node.closest(".field") : null;
+        if (box) box.dataset.tabGroup = tab;
+      };
+
+      const typeGroup = formEl.querySelector(".type-group");
+      if (typeGroup) typeGroup.closest(".field").dataset.tabGroup = "type";
+      mapEl("releaseTitle", "type");
+      mapEl("artistName", "type");
+      mapEl("coverArt", "artwork");
+      mapEl("audioFiles", "tracks");
+      mapEl("creditsSection", "credits");
+      mapEl("licenseDoc", "rights");
+
+      const creditsDetails = document.getElementById("creditsSection");
+      if (creditsDetails) creditsDetails.open = true;
+
+      const rightsNodes = [
+        formEl.querySelector(".draft-row"),
+        document.getElementById("submitBtn"),
+        document.getElementById("progressWrap"),
+        document.getElementById("statusMsg")
+      ];
+      rightsNodes.forEach((el) => {
+        if (el) el.dataset.tabGroup = "rights";
+      });
+
+      function openTab(tab) {
+        document.querySelectorAll("#sidebarTabs .side-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+        formEl.querySelectorAll("[data-tab-group]").forEach((el) => {
+          el.classList.toggle("sec-hidden", el.dataset.tabGroup !== tab);
+        });
+      }
+
+      document.querySelectorAll("#sidebarTabs .side-tab").forEach((btn) => {
+        btn.addEventListener("click", () => openTab(btn.dataset.tab));
+      });
+      formEl.addEventListener("submit", () => openTab("rights"));
+      openTab("type");
+    })();
+
   </script>
 </body>
 </html>
