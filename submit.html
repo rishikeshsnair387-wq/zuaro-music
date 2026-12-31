@@ -1196,10 +1196,7 @@
   const form = document.getElementById("releaseForm");
   const statusEl = document.getElementById("statusMsg");
   if (!form) return;
-  const detectedUrl =
-    (window.SCRIPT_URL || window.APPS_SCRIPT_URL || window.WEB_APP_URL) ||
-    (document.documentElement.innerHTML.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/) || [])[0] ||
-    "";
+    const detectedUrl = "https://script.google.com/macros/s/AKfycbypFPBIopda_oOEvirzPj1NASxbRCI4Qmf9HlBQbqPgqC79pqPM4YyYCLnqOtM9ZJGl/exec";
 
   async function apiPost(payload) {
     if (typeof window.postJson === "function") return window.postJson(payload);
