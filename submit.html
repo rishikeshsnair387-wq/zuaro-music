@@ -1191,17 +1191,11 @@
     }
   })();
 </script>
- <script>
+<script>
 (function strictFiveStepWizard() {
   const form = document.getElementById("releaseForm");
   const statusEl = document.getElementById("statusMsg");
   if (!form) return;
-
-  function blockOf(selector) {
-    const el = document.querySelector(selector);
-    if (!el) return null;
-    return el.closest(".field, .form-group, .z-field") || el.parentElement;
-  }
 
   const titleEl = document.getElementById("releaseTitle");
   const artistEl = document.getElementById("artistName");
@@ -1210,41 +1204,106 @@
   const licenseEl = document.getElementById("licenseDoc");
   const creditsEl = document.getElementById("creditsSection");
   const submitBtn = document.getElementById("submitBtn");
-  const artBtn = document.getElementById("uploadArtworkBtn") ||
-    Array.from(form.querySelectorAll("button")).find((b) => /upload artwork/i.test(b.textContent || ""));
-  const trackBtn = document.getElementById("uploadTrackBtn");
 
-  // Map every top-level child of #releaseForm to one of the 5 steps
-  const stepOfChild = new Map();
-  Array.from(form.children).forEach((child) => {
-    if (child.id === "statusMsg" || child.id === "progressWrap" || child.classList?.contains("progress-wrap")) {
-      stepOfChild.set(child, 0); // always visible when active
-    } else if (creditsEl && (child === creditsEl || child.contains(creditsEl))) {
-      stepOfChild.set(child, 4);
-    } else if (
-      (licenseEl && child.contains(licenseEl)) ||
-      (submitBtn && (child === submitBtn || child.contains(submitBtn))) ||
-      /clear saved draft/i.test(child.textContent || "")
-    ) {
-      stepOfChild.set(child, 5);
-    } else if (
-      (audioEl && child.contains(audioEl)) ||
-      (trackBtn && (child === trackBtn || child.contains(trackBtn)))
-    ) {
-      stepOfChild.set(child, 3);
-    } else if (
-      (coverEl && child.contains(coverEl)) ||
-      (artBtn && (child === artBtn || child.contains(artBtn)))
-    ) {
-      stepOfChild.set(child, 2);
-    } else {
-      stepOfChild.set(child, 1);
+  function ensureArtworkBtn() {
+    let btn =
+      document.getElementById("uploadArtworkBtn") ||
+      Array.from(document.querySelectorAll("button, input[type=button]")).find((b) =>
+        /upload artwork/i.test((b.textContent || b.value || "").trim())
+      );
+
+    if (!btn && coverEl) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "uploadArtworkBtn";
+      btn.textContent = "Upload Artwork";
+      btn.style.cssText =
+        "margin-top:10px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;";
+      coverEl.insertAdjacentElement("afterend", btn);
+
+      btn.addEventListener("click", async () => {
+        const file = coverEl.files && coverEl.files[0];
+        if (!file) {
+          if (statusEl) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Choose cover artwork image first.";
+          }
+          return;
+        }
+        btn.disabled = true;
+        if (statusEl) {
+          statusEl.style.color = "var(--accent)";
+          statusEl.textContent = "Uploading artwork...";
+        }
+        try {
+          const checkedType = form.querySelector("input[type=radio]:checked");
+          let folderId = (window.__zuaroPreUpload && window.__zuaroPreUpload.folderId) || "";
+          let releaseId = (window.__zuaroPreUpload && window.__zuaroPreUpload.releaseId) || "";
+          if (!folderId || !releaseId) {
+            const initRes = await postJson({
+              action: "init",
+              releaseType: checkedType ? checkedType.value : "single",
+              title: (titleEl?.value || "").trim() || "New song",
+              artist: (artistEl?.value || "").trim(),
+              credits: "",
+              creditsMap: {}
+            });
+            folderId = initRes.folderId;
+            releaseId = initRes.releaseId;
+          }
+          const CHUNK_SIZE = 2000000;
+          const base64 = await fileToBase64(file);
+          const uploadId = `art_${Date.now()}`;
+          const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
+          for (let c = 0; c < totalChunks; c += 2) {
+            const batch = [c, c + 1].filter((idx) => idx < totalChunks);
+            await Promise.all(
+              batch.map((idx) =>
+                postJson({
+                  action: "uploadChunk",
+                  folderId,
+                  uploadId,
+                  index: idx,
+                  chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
+                })
+              )
+            );
+          }
+          await postJson({
+            action: "finishFile",
+            folderId,
+            uploadId,
+            fileName: file.name,
+            mimeType: file.type || "image/jpeg"
+          });
+          window.__zuaroPreUpload = { name: file.name, file, folderId, releaseId };
+          if (statusEl) {
+            statusEl.style.color = "#4ade80";
+            statusEl.textContent = `Artwork uploaded! Release ID: ${releaseId}`;
+          }
+          renderStep(2);
+        } catch (err) {
+          if (statusEl) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = err.message || "Artwork upload failed. Retry.";
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
     }
-  });
+    return btn;
+  }
 
-  // Also tag standalone buttons inserted right after inputs
-  if (artBtn) stepOfChild.set(artBtn, 2);
-  if (trackBtn) stepOfChild.set(trackBtn, 3);
+  function showWithParents(el) {
+    let cur = el;
+    while (cur && cur !== form.parentElement) {
+      if (cur.style && cur.style.display === "none") {
+        cur.style.display = "";
+      }
+      cur = cur.parentElement;
+    }
+  }
 
   function countFilledCredits() {
     const keys = [
@@ -1274,10 +1333,17 @@
 
   function canOpen(targetStep) {
     for (let s = 1; s < targetStep; s++) {
-      if (!stepDone(s)) return s; // returns first incomplete step
+      if (!stepDone(s)) return s;
     }
     return 0;
   }
+
+  const nextBtn = document.createElement("button");
+  nextBtn.type = "button";
+  nextBtn.id = "wizardNextBtn";
+  nextBtn.style.cssText =
+    "margin-top:12px;width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;";
+  form.appendChild(nextBtn);
 
   const tabBtns = Array.from(document.querySelectorAll("button, .side-tab, .tab")).filter((el) =>
     /^[1-5]\./.test((el.textContent || "").trim())
@@ -1287,50 +1353,91 @@
 
   function renderStep(step) {
     currentStep = step;
-    stepOfChild.forEach((assigned, el) => {
-      if (assigned === 0) return;
-      el.style.display = assigned === step ? "" : "none";
+    const artBtn = ensureArtworkBtn();
+    const trackBtn = document.getElementById("uploadTrackBtn");
+
+    Array.from(form.children).forEach((child) => {
+      if (
+        child === statusEl ||
+        child === nextBtn ||
+        child.id === "progressWrap" ||
+        child.classList?.contains("progress-wrap")
+      ) {
+        child.style.display = "";
+      } else {
+        child.style.display = "none";
+      }
     });
+
+    const targetsByStep = {
+      1: [
+        ...Array.from(form.querySelectorAll("input[type=radio]")),
+        titleEl,
+        artistEl
+      ],
+      2: [coverEl, artBtn],
+      3: [audioEl, trackBtn],
+      4: [creditsEl],
+      5: [
+        licenseEl,
+        submitBtn,
+        Array.from(document.querySelectorAll("button")).find((b) => /clear saved draft/i.test(b.textContent || ""))
+      ]
+    };
+
+    (targetsByStep[step] || []).filter(Boolean).forEach(showWithParents);
+    if (artBtn) artBtn.style.display = step === 2 ? "block" : "none";
+    if (trackBtn) trackBtn.style.display = step === 3 ? "block" : "none";
     if (step === 4 && creditsEl) creditsEl.open = true;
 
     tabBtns.forEach((btn) => {
+      showWithParents(btn);
       const num = parseInt((btn.textContent || "").trim(), 10);
       btn.classList.toggle("active", num === step);
-      const blockedBy = canOpen(num);
-      btn.style.opacity = blockedBy ? "0.45" : "1";
+      btn.style.opacity = canOpen(num) ? "0.45" : "1";
     });
+
+    if (step < 5) {
+      nextBtn.style.display = "block";
+      nextBtn.textContent = `Next: Step ${step + 1} →`;
+    } else {
+      nextBtn.style.display = "none";
+    }
   }
 
-  // Capture tab clicks so locked steps cannot be opened out of order
+  function tryGoTo(target) {
+    const missing = canOpen(target);
+    if (missing) {
+      const names = {
+        1: "Fill Release Title & Artist Name in 1. Release Type first.",
+        2: "Tap Upload Artwork in 2. Artwork first.",
+        3: "Tap Upload Track and wait until 100% in 3. Tracks first.",
+        4: "Complete at least 3 credit roles in 4. Credits first."
+      };
+      if (statusEl) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = names[missing];
+      }
+      renderStep(missing);
+      return;
+    }
+    renderStep(target);
+  }
+
+  nextBtn.addEventListener("click", () => tryGoTo(currentStep + 1));
+
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", (e) => {
       const num = parseInt((btn.textContent || "").trim(), 10);
       if (!num) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      const missing = canOpen(num);
-      if (missing) {
-        const names = {
-          1: "Fill Release Title & Artist Name in 1. Release Type first.",
-          2: "Upload Cover Artwork in 2. Artwork first.",
-          3: "Upload Track to 100% in 3. Tracks first.",
-          4: "Complete at least 3 credit roles in 4. Credits first."
-        };
-        if (statusEl) {
-          statusEl.style.color = "#f87171";
-          statusEl.textContent = names[missing];
-        }
-        renderStep(missing);
-        return;
-      }
-      renderStep(num);
+      tryGoTo(num);
     }, true);
   });
 
-  form.addEventListener("input", () => renderStep(currentStep));
   renderStep(1);
 })();
 </script>
-
 </body>
 </html>
