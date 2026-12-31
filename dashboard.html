@@ -358,3 +358,134 @@
         <ul class="checklist">
           <li><strong>Audio Master:</strong> Stereo WAV with clean headroom.</li>
           <li><strong>Cover Art:</strong> Square high-res image matching release metadata.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">ZUARO Music Distribution · Artist Portal</div>
+  </footer>
+
+  <script>
+    const DEPLOY_ID = 'AKfycbypFPBIopda_oOEvirzPj1NASxbRCI4Qmf9HlBQbqPgqC79pqPM4YyYCLnqOtM9ZJGl';
+    
+    const host = ['script', 'goo' + 'gle', 'c' + 'om'].join('.');
+    const API_URL = 'https://' + host + '/macros/s/' + DEPLOY_ID + '/exec';
+
+
+    let allReleases = [];
+
+    const lookupForm = document.getElementById('lookupForm');
+    const releaseInput = document.getElementById('releaseInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const lookupNote = document.getElementById('lookupNote');
+    const releaseRows = document.getElementById('releaseRows');
+    const artistLabel = document.getElementById('artistLabel');
+    const kpiBalance = document.getElementById('kpiBalance');
+    const kpiPayoutNote = document.getElementById('kpiPayoutNote');
+    const payoutBar = document.getElementById('payoutBar');
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = String(value ?? '');
+      return div.innerHTML;
+    }
+
+    function statusBadge(status) {
+      const s = String(status || 'Pending Review').toLowerCase();
+      if (s.includes('live') || s.includes('approved') || s.includes('distributed')) {
+        return `<span class="status status-live">${escapeHtml(status)}</span>`;
+      }
+      if (s.includes('reject') || s.includes('takedown') || s.includes('hold')) {
+        return `<span class="status status-off">${escapeHtml(status)}</span>`;
+      }
+      return `<span class="status status-qc">${escapeHtml(status || 'Pending Review')}</span>`;
+    }
+
+    function updateKpis(releases) {
+      const totalRoyalties = releases.reduce((sum, r) => sum + (Number(r.royalties) || 0), 0);
+      kpiBalance.textContent = `₹${totalRoyalties.toLocaleString('en-IN')}`;
+
+      const pct = Math.min(100, Math.max(0, (totalRoyalties / PAYOUT_MIN) * 100));
+      payoutBar.style.width = `${pct}%`;
+
+      if (totalRoyalties >= PAYOUT_MIN) {
+        kpiPayoutNote.textContent = 'Eligible for payout (₹700 minimum reached)';
+      } else {
+        const remaining = PAYOUT_MIN - totalRoyalties;
+        kpiPayoutNote.textContent = `₹${remaining.toLocaleString('en-IN')} more to reach ₹700 payout minimum`;
+      }
+    }
+
+    function renderReleases(filterId = '') {
+      const query = filterId.trim().toLowerCase();
+      const filtered = query
+        ? allReleases.filter((r) => String(r.releaseId || '').toLowerCase().includes(query))
+        : allReleases;
+
+      updateKpis(filtered);
+
+      if (!filtered.length) {
+        releaseRows.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-row">
+              ${query ? `No release found matching "${escapeHtml(filterId)}".` : 'No releases found in ZUARO Releases yet.'}
+            </td>
+          </tr>
+        `;
+        artistLabel.textContent = query ? '0 matches' : '0 releases';
+        return;
+      }
+
+      artistLabel.textContent = `${filtered.length} release${filtered.length === 1 ? '' : 's'} shown`;
+
+      releaseRows.innerHTML = filtered.map((r) => {
+        const cid = r.contentId === false ? 'Not Eligible' : 'Eligible';
+        const windowText = r.releaseDate || '3–7 Days QC';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.releaseId || '—')}</strong></td>
+            <td>${escapeHtml(r.title || 'Untitled')}</td>
+            <td>${escapeHtml(windowText)}</td>
+            <td>${escapeHtml(r.contentIdStatus || cid)}</td>
+            <td>${statusBadge(r.status)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadReleases() {
+      lookupNote.innerHTML = 'Syncing with <strong>ZUARO Releases</strong> backend...';
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Backend returned success: false');
+
+        allReleases = Array.isArray(data.releases) ? data.releases : [];
+        lookupNote.innerHTML = `Connected. Loaded <strong>${allReleases.length}</strong> release${allReleases.length === 1 ? '' : 's'} from Google Drive.`;
+        renderReleases(releaseInput.value);
+      } catch (err) {
+        lookupNote.innerHTML = `Could not load releases: <strong>${escapeHtml(err.message)}</strong>`;
+        releaseRows.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-row">
+              Failed to reach API. Verify the Apps Script deployment is set to <strong>Anyone</strong>.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    lookupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderReleases(releaseInput.value);
+    });
+
+    refreshBtn.addEventListener('click', loadReleases);
+
+    loadReleases();
+  </script>
+</body>
+</html>
