@@ -486,11 +486,12 @@
     refreshBtn.addEventListener('click', loadReleases);
 
     loadReleases();
-  </script>  <script type="module">
+    </script>
+  <script type="module">
     const { initializeApp } = await import(
       "https://" + "www.gstatic" + ".com/firebasejs/10.14.1/firebase-app.js"
     );
-    const { getAuth, onAuthStateChanged } = await import(
+    const { getAuth, onAuthStateChanged, signOut } = await import(
       "https://" + "www.gstatic" + ".com/firebasejs/10.14.1/firebase-auth.js"
     );
 
@@ -503,9 +504,24 @@
       appId: "1:804434664553:web:21d3a2ba2df726a84d16f8"
     });
 
-    onAuthStateChanged(getAuth(app), (user) => {
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
       if (!user) window.location.replace("/login.html");
     });
-        </script>
+
+    const btn = document.createElement("button");
+    btn.textContent = "Sign out";
+    btn.style.cssText =
+      "position:fixed;right:16px;bottom:16px;z-index:9999;padding:10px 16px;" +
+      "border-radius:10px;border:1px solid #334155;background:#0f172a;" +
+      "color:#f8fafc;font-size:14px;font-weight:600;cursor:pointer;";
+    btn.onclick = async () => {
+      await signOut(auth);
+      window.location.replace("/login.html");
+    };
+    document.body.appendChild(btn);
+  </script>
+
 </body>
 </html>
