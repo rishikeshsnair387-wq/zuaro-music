@@ -372,7 +372,7 @@
         const releaseId = initRes.releaseId;
         const share = 90 / queue.length;
 
-                const CHUNK_SIZE = 400000;
+                        const CHUNK_SIZE = 2000000;
         for (let i = 0; i < queue.length; i++) {
           const item = queue[i];
           const basePct = 10 + i * share;
@@ -381,19 +381,23 @@
           const uploadId = `u_${Date.now()}_${i}`;
           const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
 
-          for (let c = 0; c < totalChunks; c++) {
-            const chunk = base64.slice(c * CHUNK_SIZE, (c + 1) * CHUNK_SIZE);
-            setProgress(
-              basePct + ((c + 1) / (totalChunks + 1)) * share,
-              `Uploading ${item.label} (${c + 1}/${totalChunks})...`
-            );
-            await postJson({
-              action: "uploadChunk",
-              folderId,
-              uploadId,
-              index: c,
-              chunk
-            });
+          let doneChunks = 0;
+          for (let c = 0; c < totalChunks; c += 2) {
+            const batch = [c, c + 1].filter((idx) => idx < totalChunks);
+            await Promise.all(batch.map(async (idx) => {
+              await postJson({
+                action: "uploadChunk",
+                folderId,
+                uploadId,
+                index: idx,
+                chunk: base64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
+              });
+              doneChunks++;
+              setProgress(
+                basePct + (doneChunks / (totalChunks + 1)) * share,
+                `Uploading ${item.label} (${doneChunks}/${totalChunks})...`
+              );
+            }));
           }
 
           await postJson({
