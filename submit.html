@@ -332,6 +332,58 @@
     background: linear-gradient(90deg, rgba(96, 165, 250, 0.35), rgba(168, 85, 247, 0.25)) !important;
     margin: 10px 4px !important;
   }
+</style><style>
+  #p-track .tl-drop {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    min-height: 158px !important;
+    margin: 4px 0 14px !important;
+    padding: 26px 16px !important;
+    border-radius: 14px !important;
+    background: rgba(13, 15, 29, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    cursor: pointer !important;
+  }
+  #p-track .tl-drop input[type="file"] { display: none !important; }
+  #p-track .tl-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: rgba(124, 58, 237, 0.24);
+    border: 1px solid rgba(168, 85, 247, 0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  #p-track .tl-title { font-size: 14px; font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+  #p-track .tl-sub { font-size: 12px; color: #8b95a8; word-break: break-word; }
+  #p-track .tl-or { text-align: center; font-size: 12px; color: #8b95a8; margin: 2px 0 14px; }
+  #p-track .tl-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #9333ea;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  #p-track .tl-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  #p-track .tl-prev, #p-track .tl-next {
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: rgba(17, 20, 36, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -560,20 +612,38 @@
 
     <button class="btn" type="button" onclick="goPanel('p-track')">Next: Track Upload</button>
   </section>
-  <section id="p-track" class="panel">
-    <h2>Track Upload</h2>
-    <p class="sub">Unlocks after cover artwork finishes uploading.</p>
-    <label for="trackTitle">Track Title</label>
-    <input id="trackTitle" type="text" placeholder="Track title">
-    <label for="isrcCode">ISRC (optional)</label>
-    <input id="isrcCode" type="text" placeholder="Optional ISRC">
-    <label for="trackInput">Audio File (.wav)</label>
-    <input id="trackInput" type="file" accept=".wav,audio/wav,audio/x-wav" disabled>
+   <section id="p-track" class="panel">
+    <label for="trackInput" class="tl-drop">
+      <span class="tl-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 15V4"/>
+          <path d="M7.5 8.5 12 4l4.5 4.5"/>
+          <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+        </svg>
+      </span>
+      <span class="tl-title">Upload tracks</span>
+      <span class="tl-sub" id="trackFileHint">Click to browse audio files from your device</span>
+      <input id="trackInput" type="file" accept=".wav,audio/wav,audio/x-wav" disabled onchange="if(this.files[0])document.getElementById('trackFileHint').textContent=this.files[0].name">
+    </label>
+
+    <div class="tl-or">or <button type="button" class="tl-link" onclick="document.getElementById('trackInput').click()">select from existing tracks</button></div>
+
+    <div class="tl-meta">
+      <label for="trackTitle">Track Title</label>
+      <input id="trackTitle" type="text" placeholder="Track title">
+      <label for="isrcCode">ISRC (optional)</label>
+      <input id="isrcCode" type="text" placeholder="Optional ISRC">
+    </div>
+
     <button id="upTrackBtn" class="btn" type="button" onclick="uploadTrack()" disabled>Upload WAV Track</button>
     <div class="bar-wrap"><div id="trackBar" class="bar"></div></div>
     <div id="trackStatus" class="status">Locked until artwork upload finishes.</div>
-    <button class="btn" type="button" onclick="goPanel('p-credits')">Next: Credits</button>
-  </section>
+
+    <div class="tl-nav">
+      <button type="button" class="tl-prev" onclick="goPanel('p-meta')">&larr; Previous</button>
+      <button type="button" class="tl-next" onclick="goPanel('p-credits')">Next: Credits &rarr;</button>
+    </div>
+   </section> 
   <section id="p-credits" class="panel">
     <h2>Credits</h2>
     <label for="featuredArtists">Featured Artists (optional)</label>
