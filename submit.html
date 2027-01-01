@@ -512,7 +512,7 @@
         <button type="button" class="side-tab" data-tab="rights">5. Rights &amp; Submit</button>
       </div>
 
-      <div class="field">
+      <div class="field" data-step="type">
         <label>Release Type</label>
         <div class="type-group">
           <label class="type-option"><input type="radio" name="releaseType" value="single" checked /><span>Single</span></label>
@@ -522,53 +522,54 @@
         <p class="hint" id="typeHint">Single: upload 1 master stereo WAV file.</p>
       </div>
 
-      <div class="field">
+      <div class="field" data-step="type">
         <label for="releaseTitle">Release Title</label>
         <input id="releaseTitle" name="releaseTitle" type="text" required placeholder="Enter release title" />
       </div>
-      <div class="field">
+
+      <div class="field" data-step="type">
         <label for="artistName">Primary Artist Name</label>
         <input id="artistName" name="artistName" type="text" required placeholder="Enter artist name" />
       </div>
-      <div class="field">
+
+      <div class="field" data-step="tracks">
         <label for="audioFiles">Master Stereo WAV</label>
         <input id="audioFiles" name="audioFiles" type="file" accept=".wav,audio/wav" required />
-        <p class="hint">Single: 1 file · EP: 2–6 files · Album: 7–50 files.</p>
+        <p class="hint">Single: 1 file · EP: 2–6 files · Album: 7–30 files.</p>
       </div>
-      <div class="field">
+
+      <div class="field" data-step="artwork">
         <label for="coverArt">Cover Artwork (3000 × 3000 JPG or PNG)</label>
         <input id="coverArt" name="coverArt" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required />
       </div>
 
-      <div class="field">
+      <div class="field" data-step="credits">
         <details id="creditsSection" class="credits-details">
           <summary class="credits-summary">
-            <span>Release Credits <small style="color:var(--muted);font-weight:400">· Min. 3 roles · Tap to expand</small></span>
+            <span>Release Credits <small style="color:var(--muted); font-weight:400;">· Min. 3 roles · Tap to expand/collapse</small></span>
             <span id="creditsCount" class="credits-count">0 / 3 required</span>
           </summary>
-          <p class="hint" style="margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--border)">Enter full legal or credited names for at least 3 roles. Leave unused roles blank.</p>
-          <div class="credits-grid" style="margin-top:12px">
-            <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="musicProducer">Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Artist or vocalist name" /></div>
-            <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Full name" /></div>
-            <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Full name" /></div>
+          <p class="hint" style="margin-top:8px; padding-bottom:10px; border-bottom:1px solid var(--border);">Enter full legal names for at least 3 roles.</p>
+          <div class="credits-grid" style="margin-top:12px;">
+            <div class="field"><label for="lyricist">Lyricist</label><input id="lyricist" name="lyricist" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="composer">Composer</label><input id="composer" name="composer" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="musicProducer">Producer</label><input id="musicProducer" name="musicProducer" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="masteringEngineer">Mastering Engineer</label><input id="masteringEngineer" name="masteringEngineer" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="mixingEngineer">Mixing Engineer</label><input id="mixingEngineer" name="mixingEngineer" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="recordingEngineer">Recording Engineer</label><input id="recordingEngineer" name="recordingEngineer" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="vocalist">Vocalist / Performer</label><input id="vocalist" name="vocalist" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="songwriter">Songwriter</label><input id="songwriter" name="songwriter" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="arranger">Arranger</label><input id="arranger" name="arranger" type="text" placeholder="Full legal name" /></div>
+            <div class="field"><label for="executiveProducer">Executive Producer</label><input id="executiveProducer" name="executiveProducer" type="text" placeholder="Full legal name" /></div>
           </div>
         </details>
         <textarea id="credits" name="credits" rows="2" hidden></textarea>
       </div>
-      
 
-      <div class="field">
+      <div class="field" data-step="rights">
         <label for="licenseDoc">Written License Documentation (Optional for 100% original)</label>
         <input id="licenseDoc" name="licenseDoc" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
-      </div>
-
+      </div>      
       <div class="draft-row">
         <span class="draft-state" id="draftState">Text fields auto-save in this browser.</span>
         <button class="clear-draft" type="button" id="clearDraft">Clear saved draft</button>
@@ -1707,10 +1708,9 @@ if (!folderId || !releaseId) {
     const key = STEPS[index].key;
     form.style.display = "";
     document.getElementById("zTracksManager")?.classList.remove("is-open");
-
-    children.forEach(({ el, step }) => {
-      el.style.setProperty("display", step === key ? "" : "none", "important");
-    });
+  form.querySelectorAll(".field[data-step]").forEach((el) => {
+    el.style.setProperty("display", el.dataset.step === key ? "" : "none", "important");
+  });
 
     sidebar.querySelectorAll(".active").forEach((el) => el.classList.remove("active"));
     nav.querySelectorAll("button").forEach((b, i) => {
