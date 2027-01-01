@@ -48,23 +48,39 @@
 </head>
 <body>
 <header class="topbar">
-  <button class="hamburger" type="button" aria-label="Open steps" onclick="toggleSide(true)"><span></span><span></span><span></span></button>
+    <button class="hamburger" type="button" aria-label="Open steps" onclick="toggleSide(true)"><span></span><span></span><span></span></button>
   <div class="brand">ZUARO Submission <span class="badge" id="typeBadge">SINGLE</span></div>
 </header>
 <div id="backdrop" class="backdrop" onclick="toggleSide(false)"></div>
 <aside id="sidebar" class="sidebar">
-  <div class="side-head"><span>Release Steps</span><button class="close-btn" type="button" onclick="toggleSide(false)">&times;</button></div>
-  <button class="side-item active" type="button" data-p="p-type" onclick="goPanel('p-type')">Release Type</button>
-  <div class="sub-types">
+  <div class="side-head">
+    <span>Release Builder</span>
+    <button class="close-btn" type="button" aria-label="Close" onclick="toggleSide(false)">&times;</button>
+  </div>
+  <button class="side-item active" type="button" data-p="p-type" onclick="goPanel('p-type')">
+    <span class="ico">&#9673;</span><span>Release Type</span>
+  </button>
+  <div class="tree">
     <button class="pill" type="button" data-t="EP" onclick="pickType('EP',true)">EP</button>
     <button class="pill active" type="button" data-t="Single" onclick="pickType('Single',true)">Singles</button>
     <button class="pill" type="button" data-t="Album" onclick="pickType('Album',true)">Album</button>
   </div>
-  <button class="side-item" type="button" data-p="p-art" onclick="goPanel('p-art')">Artwork</button>
-  <button class="side-item" type="button" data-p="p-meta" onclick="goPanel('p-meta')">Release Time, Language, C &amp; P Line</button>
-  <button class="side-item" type="button" data-p="p-track" onclick="goPanel('p-track')">Track Upload</button>
-  <button class="side-item" type="button" data-p="p-credits" onclick="goPanel('p-credits')">Credits</button>
-  <button class="side-item" type="button" data-p="p-submit" onclick="goPanel('p-submit')">Submit</button>
+  <button class="side-item" type="button" data-p="p-art" onclick="goPanel('p-art')">
+    <span class="ico">&#9635;</span><span>Artwork</span>
+  </button>
+  <button class="side-item" type="button" data-p="p-meta" onclick="goPanel('p-meta')">
+    <span class="ico">&#9719;</span><span>Release Time, Language, C &amp; P Line</span>
+  </button>
+  <button class="side-item" type="button" data-p="p-track" onclick="goPanel('p-track')">
+    <span class="ico">&#9835;</span><span>Track Upload</span>
+  </button>
+  <button class="side-item" type="button" data-p="p-credits" onclick="goPanel('p-credits')">
+    <span class="ico">&#9998;</span><span>Credits</span>
+  </button>
+  <div class="side-div"></div>
+  <button class="side-item" type="button" data-p="p-submit" onclick="goPanel('p-submit')">
+    <span class="ico">+</span><span>Submit</span>
+  </button>
 </aside>
 <main class="wrap">
   <section id="p-type" class="panel active">
