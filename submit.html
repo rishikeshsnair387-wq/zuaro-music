@@ -1701,17 +1701,56 @@ if (!folderId || !releaseId) {
     }
   }, true);
   form.addEventListener("submit", showSuccessOnly, true);
-
   const STEP_KEYS = ["type", "artwork", "tracks", "credits", "rights"];
+  const STEP_LABELS = [
+    "1. Release Type",
+    "2. Artwork",
+    "3. Track Upload",
+    "4. Credits",
+    "5. Rights & Submit"
+  ];
   const stepForm = document.getElementById("releaseForm");
-  const tabsWrap = document.getElementById("sidebarTabs");
-  if (tabsWrap) tabsWrap.style.display = "";
 
-  const midTabs = tabsWrap
-    ? Array.from(tabsWrap.querySelectorAll("button, [data-tab]"))
-    : [];
+  const tabsWrap = document.getElementById("sidebarTabs");
+  if (tabsWrap) tabsWrap.style.setProperty("display", "none", "important");
+
+  let drawerSteps = Array.from(
+    document.querySelectorAll("#zSideNav button, #zSideNav a, .z-sidebar button, .z-sidebar a, .z-submenu button, .z-submenu a")
+  ).filter((el) => /^[1-5]\.\s/.test((el.textContent || "").trim()));
+
+  if (drawerSteps.length < 5) {
+    const submitLink = Array.from(
+      document.querySelectorAll("#zSideNav button, #zSideNav a, .z-sidebar button, .z-sidebar a")
+    ).find((el) => (el.textContent || "").includes("Submit Release"));
+
+    if (submitLink && submitLink.parentNode) {
+      let group = document.getElementById("zStepSubmenu");
+      if (!group) {
+        group = document.createElement("div");
+        group.id = "zStepSubmenu";
+        group.className = "z-submenu";
+        submitLink.insertAdjacentElement("afterend", group);
+      }
+      group.innerHTML = "";
+      drawerSteps = STEP_LABELS.map((label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "z-nav-item";
+        b.textContent = label;
+        group.appendChild(b);
+        return b;
+      });
+    }
+  }
 
   let current = 0;
+
+  function closeDrawer() {
+    document.querySelector(".z-sidebar")?.classList.remove("open");
+    document.querySelector(".z-backdrop")?.classList.remove("open");
+    const closeBtn = document.querySelector(".z-close-btn, [aria-label='Close']");
+    if (closeBtn) closeBtn.click();
+  }
 
   function show(index) {
     current = Math.max(0, Math.min(STEP_KEYS.length - 1, index));
@@ -1726,9 +1765,9 @@ if (!folderId || !releaseId) {
 
     document.getElementById("zTracksManager")?.classList.remove("is-open");
 
-    midTabs.forEach((btn, i) => {
-      const btnKey = btn.dataset.tab || STEP_KEYS[i];
-      btn.classList.toggle("active", btnKey === key);
+    drawerSteps.forEach((btn, i) => {
+      btn.style.removeProperty("display");
+      btn.classList.toggle("active", i === current);
     });
 
     const nb = document.getElementById("nextBtn");
@@ -1737,12 +1776,12 @@ if (!folderId || !releaseId) {
     }
   }
 
-  midTabs.forEach((btn, i) => {
-    btn.type = "button";
+  drawerSteps.forEach((btn, i) => {
+    btn.style.removeProperty("display");
     btn.onclick = (e) => {
       e.preventDefault();
-      const target = STEP_KEYS.indexOf(btn.dataset.tab || STEP_KEYS[i]);
-      show(target >= 0 ? target : i);
+      show(i);
+      closeDrawer();
     };
   });
 
@@ -1754,16 +1793,10 @@ if (!folderId || !releaseId) {
       if (current < STEP_KEYS.length - 1) show(current + 1);
     };
   }
-  document
-    .querySelectorAll("#zSideNav button, #zSideNav a, .z-sidebar button, .z-sidebar a, .z-submenu button, .z-submenu a")
-    .forEach((el) => {
-      if (/^[1-5]\.\s/.test((el.textContent || "").trim())) {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
 
   const cleanBoxStyle = document.createElement("style");
   cleanBoxStyle.textContent = `
+    #sidebarTabs { display: none !important; }
     #releaseForm .field input[type="file"] {
       border: 0 !important;
       outline: 0 !important;
