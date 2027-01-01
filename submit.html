@@ -1202,11 +1202,9 @@ if (!folderId || !releaseId) {
   function saveTracks() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
   }
-
   function isSubmitted() {
     return Boolean(
       localStorage.getItem(SUBMITTED_KEY) === "true" ||
-      localStorage.getItem("zuaro_active_release_id") ||
       document.body.innerText.toLowerCase().includes("submitted for quality check!")
     );
   }
@@ -1219,9 +1217,36 @@ if (!folderId || !releaseId) {
 
   function clearSubmitted() {
     localStorage.removeItem(SUBMITTED_KEY);
-    localStorage.removeItem("zuaro_active_release_id");
-    localStorage.removeItem("zuaro_active_folder_id");
     renderTracks();
+  }
+  function addFilesToTracks(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    files.forEach((file) => {
+      const exists = tracks.some((t) => t.fileName === file.name && t.size === file.size);
+      if (exists) return;
+      const cleanName = file.name.replace(/\.(wav|wave|flac|mp3|m4a)$/i, "").replace(/[_-]+/g, " ").trim();
+      tracks.push({
+        id: "trk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        title: cleanName || "Untitled Track",
+        fileName: file.name,
+        size: file.size,
+        version: "Original",
+        featured: "",
+        isrc: "",
+        explicit: "Clean"
+      });
+    });
+    saveTracks();
+    renderTracks();
+  }
+
+  const formAudioInput = document.getElementById("audioFiles");
+  if (formAudioInput) {
+    formAudioInput.addEventListener("change", (e) => addFilesToTracks(e.target.files));
+    if (formAudioInput.files && formAudioInput.files.length) {
+      addFilesToTracks(formAudioInput.files);
+    }
   }
 
   function hasArtworkUploaded() {
@@ -1396,25 +1421,9 @@ if (!folderId || !releaseId) {
   });
 
   fileInput.addEventListener("change", (e) => {
-    const files = Array.from(e.target.files || []);
-    files.forEach((file) => {
-      const cleanName = file.name.replace(/\.wav$/i, "").replace(/[_-]+/g, " ").trim();
-      tracks.push({
-        id: "trk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        title: cleanName || "Untitled Track",
-        fileName: file.name,
-        size: file.size,
-        version: "Original",
-        featured: "",
-        isrc: "",
-        explicit: "Clean"
-      });
-    });
-    saveTracks();
+    addFilesToTracks(e.target.files);
     fileInput.value = "";
-    renderTracks();
   });
-
   listEl.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
