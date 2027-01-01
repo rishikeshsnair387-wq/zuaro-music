@@ -1,1 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Release — ZUARO Music Distribution</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --card: #121826;
+      --input: #0e1420;
+      --border: #232d42;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Top bar with icon-only 3-line toggle (no "Menu" text) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .hamburger {
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hamburger span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      margin-left: 6px;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+    }
+
+    /* Dedicated submit.html slide-over window */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 84vw;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+      padding: 16px 14px 28px;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border-radius: 8px;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .side-group {
+      margin-bottom: 14px;
+    }
+    .side-item {
+      width: 100%;
+      margin: 0 0 6px;
+      padding: 10px 12px;
+      text-align: left;
+      background: #161f33;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .side-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
+      color: #dbeafe;
+    }
+    .sub-types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 0 0 8px;
+    }
+    .type-pill {
+      margin: 0;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      background: var(--input);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .type-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Main content panels */
+    .wrap {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .panel.active { display: block; }
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+    .panel-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .choice-card {
+      margin: 0;
+      padding: 14px 8px;
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .choice-card.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #dbeafe;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .bar-wrap {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .summary-box {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .summary-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button id="openSidebarBtn" class="hamburger" type="button" aria-label="Open submission steps">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="brand">
+      ZUARO Submission <span class="badge" id="activeTypeBadge">SINGLE</span>
+    </div>
+  </header>
+
+  <div id="backdrop" class="backdrop"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Release submission steps">
+    <div class="side-head">
+      <span>Release Steps</span>
+      <button id="closeSidebarBtn" class="close-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="side-group">
+      <button class="side-item active" type="button" data-panel="panel-type">Release Type</button>
+      <div class="sub-types">
+        <button class="type-pill" type="button" data-type="EP">EP</button>
+        <button class="type-pill active" type="button" data-type="Single">Singles</button>
+        <button class="type-pill" type="button" data-type="Album">Album</button>
+      </div>
+    </div>
+
+    <button class="side-item" type="button" data-panel="panel-artwork">Artwork</button>
+    <button class="side-item" type="button" data-panel="panel-details">Release Time, Language, C &amp; P Line</button>
+    <button class="side-item" type="button" data-panel="panel-track">Track Upload</button>
+    <button class="side-item" type="button" data-panel="panel-credits">Credits</button>
+    <button class="side-item" type="button" data-panel="panel-submit">Submit</button>
+  </aside>
+
+  <main class="wrap">
+    <!-- 1. Release Type -->
+    <section id="panel-type" class="panel active">
+      <h1 class="panel-title">Release Type</h1>
+      <p class="panel-sub">Select whether you are releasing a Single, EP, or Album.</p>
+      <div class="choice-row">
+        <button class="choice-card" type="button" data-type="EP">EP</button>
+        <button class="choice-card active" type="button" data-type="Single">Singles</button>
+        <button class="choice-card" type="button" data-type="Album">Album</button>
+      </div>
+      <label for="releaseTitle">Release Title</label>
+      <input id="releaseTitle" type="text" placeholder="Enter release title" />
+      <label for="primaryArtist">Primary Artist</label>
+      <input id="primaryArtist" type="text" placeholder="Artist or band name" />
+      <button class="btn" type="button" data-next="panel-artwork">Next: Artwork</button>
+    </section>
+
+    <!-- 2. Artwork -->
+    <section id="panel-artwork" class="panel">
+      <h2 class="panel-title">Artwork</h2>
+      <p class="panel-sub">Upload cover artwork first to unlock WAV track upload.</p>
+      <label for="artworkInput">Cover Image (JPG or PNG)</label>
+      <input id="artworkInput" type="file" accept="image/jpeg,image/png" />
 
