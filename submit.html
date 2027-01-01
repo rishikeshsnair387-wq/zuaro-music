@@ -1682,6 +1682,37 @@ if (!folderId || !releaseId) {
   go(0);
 })();
 </script>
+<script>
+(() => {
+  const form = document.getElementById("releaseForm");
+  const coverBox = document.getElementById("coverArt")?.closest(".field") || document.getElementById("coverArt")?.parentElement;
+  const audioBox = document.getElementById("audioFiles")?.closest(".field") || document.getElementById("audioFiles")?.parentElement;
+  if (!form || !coverBox || !audioBox) return;
+
+  function fixMediaStep(key) {
+    if (key === "artwork") {
+      coverBox.style.setProperty("display", "block", "important");
+      audioBox.style.setProperty("display", "none", "important");
+    } else if (key === "tracks") {
+      coverBox.style.setProperty("display", "none", "important");
+      audioBox.style.setProperty("display", "block", "important");
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const label = (e.target.textContent || "").trim();
+    if (label.includes("2. Artwork")) setTimeout(() => fixMediaStep("artwork"), 20);
+    if (label.includes("3. Track Upload")) setTimeout(() => fixMediaStep("tracks"), 20);
+    if (label === "Next") {
+      setTimeout(() => {
+        const activeText = document.querySelector("#zSubmitStepNav .active, #zSubmitStepNav button[style*='255, 255, 255']")?.textContent || "";
+        if (activeText.includes("2. Artwork")) fixMediaStep("artwork");
+        if (activeText.includes("3. Track Upload")) fixMediaStep("tracks");
+      }, 20);
+    }
+  });
+})();
+</script>
 
 </body>
 </html>
