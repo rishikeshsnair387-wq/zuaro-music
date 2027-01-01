@@ -2013,19 +2013,19 @@ if (!folderId || !releaseId) {
     }
   `;
   document.head.appendChild(upStyle);
-
   const zActiveCtrls = { artwork: new Set(), tracks: new Set() };
-  const origFetch = window.fetch.bind(window);
-  window.fetch = function (url, opts) {
-    const step = STEP_KEYS[current];
-    if (step === "artwork" || step === "tracks") {
-      const ctrl = new AbortController();
-      zActiveCtrls[step].add(ctrl);
-      const merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
-      return origFetch(url, merged).finally(() => zActiveCtrls[step].delete(ctrl));
-    }
-    return origFetch(url, opts);
+  const zReal = {
+    artwork: { total: 0, sent: 0, startAt: 0 },
+    tracks: { total: 0, sent: 0, startAt: 0 }
   };
+
+  function bodyByteLen(body) {
+    if (!body) return 0;
+    if (typeof body === "string") return body.length;
+    if (body instanceof Blob) return body.size;
+    if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) return body.byteLength;
+    return 0;
+  }
 
   function createUpMeter(stepKey, inputId) {
     const field = document.querySelector('#releaseForm .field[data-step="' + stepKey + '"]');
@@ -2036,94 +2036,91 @@ if (!folderId || !releaseId) {
     box.innerHTML = `
       <div class="z-up-top">
         <span class="z-up-left"><span class="z-eq"><i></i><i></i><i></i></span><b class="z-pct">0%</b></span>
-        <span class="z-up-meta">0.0 MB left · 0 KB/s</span>
+        <span class="z-up-meta">0.00 MB left · 0 KB/s</span>
         <button type="button" class="z-up-cancel" aria-label="Cancel upload">&times;</button>
       </div>
       <div class="z-up-track"><div class="z-up-fill"></div></div>
     `;
     field.appendChild(box);
 
-    const state = { box, stepKey, inputId, startAt: 0, pct: 0, timer: null, cancelled: false };
-
-    function fmtSpeed(bytesPerSec) {
-      if (bytesPerSec >= 1024 * 1024) return (bytesPerSec / (1024 * 1024)).toFixed(1) + " MB/s";
-      return Math.max(1, Math.round(bytesPerSec / 1024)) + " KB/s";
+    function fmtSpeed(bps) {
+      if (bps >= 1024 * 1024) return (bps / (1024 * 1024)).toFixed(2) + " MB/s";
+      return Math.max(0, Math.round(bps / 1024)) + " KB/s";
     }
 
-    function render(pct) {
-      const files = Array.from(document.getElementById(inputId)?.files || []);
-      const total = files.reduce((s, f) => s + (f.size || 0), 0);
-      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-      const sent = total * (clamped / 100);
-      const leftMb = Math.max(0, (total - sent) / (1024 * 1024)).toFixed(2);
-      const secs = Math.max(0.25, (Date.now() - state.startAt) / 1000);
+    function paint() {
+      const s = zReal[stepKey];
+      if (!s.total) return;
+      const clampedSent = Math.min(s.total, s.sent);
+      const pct = Math.max(0, Math.min(100, Math.round((clampedSent / s.total) * 100)));
+      const leftMb = Math.max(0, (s.total - clampedSent) / (1024 * 1024)).toFixed(2);
+      const secs = Math.max(0.5, (Date.now() - s.startAt) / 1000);
       box.style.display = "block";
-      box.querySelector(".z-pct").textContent = clamped + "%";
-      box.querySelector(".z-up-fill").style.width = clamped + "%";
-      box.querySelector(".z-up-meta").textContent = leftMb + " MB left · " + fmtSpeed(sent / secs);
+      box.querySelector(".z-pct").textContent = pct + "%";
+      box.querySelector(".z-up-fill").style.width = pct + "%";
+      box.querySelector(".z-up-meta").textContent = leftMb + " MB left · " + fmtSpeed(clampedSent / secs);
     }
 
-    state.update = (realPct) => {
-      if (state.cancelled) return;
-      if (!state.startAt) state.startAt = Date.now();
-      if (typeof realPct === "number") state.pct = Math.max(state.pct, realPct);
-      else if (state.pct < 92) state.pct += Math.max(1, (92 - state.pct) * 0.14);
-      render(state.pct);
-      if (!state.timer) {
-        state.timer = setInterval(() => {
-          if (state.pct < 92) {
-            state.pct += Math.max(0.6, (92 - state.pct) * 0.08);
-            render(state.pct);
-          }
-        }, 450);
-      }
-    };
-
-    state.done = () => {
-      clearInterval(state.timer);
-      state.timer = null;
-      render(100);
-      state.startAt = 0;
-      state.pct = 0;
-    };
+    function reset() {
+      zReal[stepKey].total = 0;
+      zReal[stepKey].sent = 0;
+      zReal[stepKey].startAt = 0;
+    }
 
     box.querySelector(".z-up-cancel").onclick = () => {
-      state.cancelled = true;
-      clearInterval(state.timer);
-      state.timer = null;
       zActiveCtrls[stepKey].forEach((c) => { try { c.abort(); } catch (_) {} });
       zActiveCtrls[stepKey].clear();
       const inp = document.getElementById(inputId);
       if (inp) inp.value = "";
+      reset();
       box.style.display = "none";
-      state.startAt = 0;
-      state.pct = 0;
-      setTimeout(() => { state.cancelled = false; }, 300);
     };
 
-    return state;
+    return { paint, reset };
   }
 
   const artMeter = createUpMeter("artwork", "coverArt");
   const trackMeter = createUpMeter("tracks", "audioFiles");
+  const meters = { artwork: artMeter, tracks: trackMeter };
 
-  setInterval(() => {
-    const artField = document.querySelector('#releaseForm .field[data-step="artwork"]');
-    const trkField = document.querySelector('#releaseForm .field[data-step="tracks"]');
-    if (artMeter && artField) {
-      const t = artField.textContent || "";
-      const m = t.match(/Uploading artwork[^\d]*(\d+)%/i);
-      if (m) artMeter.update(parseInt(m[1], 10));
-      else if (/Artwork ready|uploaded/i.test(t) && artMeter.startAt) artMeter.done();
+  const origFetch = window.fetch.bind(window);
+  window.fetch = function (url, opts) {
+    const step = STEP_KEYS[current];
+    if (step !== "artwork" && step !== "tracks") {
+      return origFetch(url, opts);
     }
-    if (trackMeter && trkField) {
-      const t = trkField.textContent || "";
-      const m = t.match(/Uploading\s+.+?(\d+)%/i);
-      if (m) trackMeter.update(parseInt(m[1], 10));
-      else if (/Uploading\s+/i.test(t)) trackMeter.update(null);
-      else if (/Track uploaded|ready|done/i.test(t) && trackMeter.startAt) trackMeter.done();
+
+    const inputId = step === "artwork" ? "coverArt" : "audioFiles";
+    const files = Array.from(document.getElementById(inputId)?.files || []);
+    const fileBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
+    const s = zReal[step];
+    if (!s.startAt && fileBytes > 0) {
+      s.total = fileBytes;
+      s.sent = 0;
+      s.startAt = Date.now();
+      meters[step]?.paint();
     }
-  }, 300);
+
+    const rawChunkBytes = Math.round(bodyByteLen(opts && opts.body) * 0.75);
+    const ctrl = new AbortController();
+    zActiveCtrls[step].add(ctrl);
+
+    const nextOpts = opts && opts.signal
+      ? opts
+      : Object.assign({}, opts || {}, { signal: ctrl.signal });
+
+    return origFetch(url, nextOpts)
+      .then((res) => {
+        if (s.total > 0 && rawChunkBytes > 0) {
+          s.sent = Math.min(s.total, s.sent + rawChunkBytes);
+          meters[step]?.paint();
+        }
+        return res;
+      })
+      .finally(() => {
+        zActiveCtrls[step].delete(ctrl);
+      });
+  };
 
   show(0);
 })();
