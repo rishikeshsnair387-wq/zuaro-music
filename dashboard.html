@@ -97,22 +97,28 @@
   .drawer.open { display: block; }
   .drawer a { display: block; text-decoration: none; color: var(--tx); padding: 11px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 6px; background: rgba(255, 255, 255, 0.04); }
 </style><style>
+  html {
+    background: #030511 !important;
+  }
   body {
     position: relative !important;
-    background: #030511 !important;
-    overflow-x: hidden !important;
+    background: transparent !important;
   }
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100lvh;
     z-index: -1;
     pointer-events: none;
     background:
       radial-gradient(ellipse 85% 42% at 88% 4%, rgba(56, 130, 255, 0.34), transparent 62%),
       radial-gradient(ellipse 75% 38% at 12% 10%, rgba(192, 38, 211, 0.28), transparent 60%),
       url("/submit-bg.png?v=1") center top / cover no-repeat;
-    transform: translateZ(0);
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
   }
   .glass {
     background: linear-gradient(
