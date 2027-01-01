@@ -233,6 +233,105 @@
   #p-meta .tog-row input:checked + .tog-ui::after { transform: translateX(15px); }
   #p-meta .chk-row { display: flex !important; align-items: center; gap: 9px; margin: 12px 0 0 !important; font-size: 13px !important; color: #e2e8f0 !important; cursor: pointer; }
   #p-meta .chk-row input { width: 16px !important; height: 16px !important; padding: 0 !important; accent-color: #7c3aed; }
+</style><style>
+  #sidebar {
+    top: 28px !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 286px !important;
+    max-width: 82vw !important;
+    padding: 20px 14px 28px !important;
+    border-radius: 0 22px 0 0 !important;
+    background:
+      linear-gradient(170deg, rgba(8, 16, 48, 0.42) 0%, rgba(7, 10, 32, 0.56) 52%, rgba(46, 12, 86, 0.44) 100%),
+      url("/submit-bg.png?v=1") center / cover no-repeat !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(96, 165, 250, 0.65) !important;
+    border-left: 0 !important;
+    box-shadow:
+      0 0 24px rgba(59, 130, 246, 0.48),
+      0 0 46px rgba(168, 85, 247, 0.34),
+      inset -1px 0 0 rgba(216, 180, 254, 0.5),
+      inset 0 1px 0 rgba(191, 219, 254, 0.55) !important;
+  }
+  #sidebar .side-head {
+    padding: 2px 4px 16px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid rgba(116, 152, 255, 0.24) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.16em !important;
+    color: #dbeafe !important;
+  }
+  #sidebar .close-btn {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: rgba(12, 20, 52, 0.65) !important;
+    border: 1px solid rgba(96, 165, 250, 0.45) !important;
+    color: #e2e8f0 !important;
+    font-size: 20px !important;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.28) !important;
+  }
+  #sidebar .side-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 13px !important;
+    padding: 11px 13px !important;
+    margin: 4px 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+  }
+  #sidebar .side-item .ico {
+    width: 20px !important;
+    font-size: 16px !important;
+    color: #38bdf8 !important;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.65) !important;
+  }
+  #sidebar .side-item.active {
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.52) 0%, rgba(59, 130, 246, 0.28) 58%, rgba(168, 85, 247, 0.34) 100%) !important;
+    border: 1.5px solid rgba(192, 132, 252, 0.85) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow:
+      0 0 18px rgba(139, 92, 246, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+  }
+  #sidebar .side-item.active .ico {
+    color: #e879f9 !important;
+    text-shadow: 0 0 12px rgba(232, 121, 249, 0.85) !important;
+  }
+  #sidebar .tree {
+    margin: 6px 0 10px 24px !important;
+    padding-left: 16px !important;
+    border-left: 1.5px solid rgba(129, 140, 248, 0.58) !important;
+    gap: 5px !important;
+  }
+  #sidebar .tree .pill {
+    padding: 9px 13px !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    color: #e2e8f0 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+  }
+  #sidebar .tree .pill.active {
+    background: linear-gradient(90deg, rgba(88, 28, 135, 0.78) 0%, rgba(126, 34, 206, 0.68) 65%, rgba(147, 51, 234, 0.52) 100%) !important;
+    border: 1.5px solid rgba(192, 132, 252, 0.85) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 0 16px rgba(147, 51, 234, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  }
+  #sidebar .side-div {
+    height: 1px !important;
+    background: linear-gradient(90deg, rgba(96, 165, 250, 0.35), rgba(168, 85, 247, 0.25)) !important;
+    margin: 10px 4px !important;
+  }
 </style>
 </head>
 <body>
