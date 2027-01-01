@@ -1827,44 +1827,62 @@ if (!folderId || !releaseId) {
     }
   `;
   document.head.appendChild(activeStepStyle);
-  function syncActiveStepBar() {
-    document
-      .querySelectorAll("#zSideNav button, #zSideNav a, .z-sidebar button, .z-sidebar a, .z-submenu button, .z-submenu a")
-      .forEach((el) => {
-        const txt = (el.textContent || "").trim();
-        if (txt === "New Release" || txt.includes("Submit Release")) {
-          el.classList.remove("active", "z-step-active");
-          el.style.setProperty("background", "transparent", "important");
-          el.style.setProperty("border-left", "0", "important");
-          el.style.setProperty("box-shadow", "none", "important");
-        }
-      });
-
-    getDrawerStepEls().forEach((btn) => {
-      const idx = parseInt((btn.textContent || "").trim(), 10) - 1;
-      const isCurrent = idx === current;
-      btn.classList.toggle("active", isCurrent);
-      btn.classList.toggle("z-step-active", isCurrent);
-      if (isCurrent) {
-        btn.style.setProperty("background", "rgba(37, 99, 235, 0.16)", "important");
-        btn.style.setProperty("color", "#ffffff", "important");
-        btn.style.setProperty("font-weight", "600", "important");
-        btn.style.setProperty("border-left", "3px solid #3b82f6", "important");
-        btn.style.setProperty("border-radius", "0 8px 8px 0", "important");
-      } else {
-        btn.style.removeProperty("background");
-        btn.style.removeProperty("color");
-        btn.style.removeProperty("font-weight");
-        btn.style.removeProperty("border-left");
-        btn.style.removeProperty("border-radius");
-      }
+    function findSidebarStepRow(stepNumber) {
+    const root = document.querySelector("#zSideNav, .z-sidebar") || document.body;
+    const prefix = stepNumber + ".";
+    const candidates = Array.from(root.querySelectorAll("*")).filter((el) => {
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      return txt.startsWith(prefix) && txt.length < 30 && el.children.length === 0;
     });
+    if (!candidates.length) return null;
+    const leaf = candidates[0];
+    return leaf.closest("button, a, li, .z-nav-item") || leaf;
+  }
+
+  function syncActiveStepBar() {
+    for (let n = 1; n <= 5; n++) {
+      const row = findSidebarStepRow(n);
+      if (!row) continue;
+      const isCurrent = n - 1 === current;
+      if (isCurrent) {
+        row.style.setProperty("display", "flex", "important");
+        row.style.setProperty("align-items", "center", "important");
+        row.style.setProperty("width", "100%", "important");
+        row.style.setProperty("padding", "10px 12px", "important");
+        row.style.setProperty("background", "rgba(37, 99, 235, 0.16)", "important");
+        row.style.setProperty("color", "#ffffff", "important");
+        row.style.setProperty("font-weight", "600", "important");
+        row.style.setProperty("border-left", "3px solid #3b82f6", "important");
+        row.style.setProperty("border-radius", "0 8px 8px 0", "important");
+      } else {
+        row.style.removeProperty("background");
+        row.style.removeProperty("color");
+        row.style.removeProperty("font-weight");
+        row.style.removeProperty("border-left");
+        row.style.removeProperty("border-radius");
+      }
+    }
   }
 
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest("button, a")?.textContent?.includes("Menu")) {
+      const txt = (e.target.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^next(\s*[→>])?$/i.test(txt)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (current < STEP_KEYS.length - 1) show(current + 1);
+        return;
+      }
+      const match = txt.match(/^([1-5])\.\s/);
+      if (match && txt.length < 30) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        show(parseInt(match[1], 10) - 1);
+        closeDrawer();
+        return;
+      }
+      if (txt.includes("Menu")) {
         setTimeout(syncActiveStepBar, 20);
         setTimeout(syncActiveStepBar, 120);
       }
