@@ -26,8 +26,6 @@
       color: var(--text);
       line-height: 1.45;
     }
-
-    /* Top bar with icon-only 3-line toggle (no "Menu" text) */
     .topbar {
       position: sticky;
       top: 0;
@@ -80,8 +78,6 @@
       letter-spacing: 0.04em;
       vertical-align: middle;
     }
-
-    /* Dedicated submit.html slide-over window */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -110,7 +106,9 @@
       overflow-y: auto;
       padding: 16px 14px 28px;
     }
-    .sidebar.open { transform: translateX(0); }
+    .sidebar.open {
+      transform: translateX(0);
+    }
     .side-head {
       display: flex;
       align-items: center;
@@ -181,8 +179,6 @@
       border-color: var(--accent);
       color: #fff;
     }
-
-    /* Main content panels */
     .wrap {
       max-width: 660px;
       margin: 0 auto;
@@ -195,7 +191,9 @@
       border-radius: 14px;
       padding: 18px;
     }
-    .panel.active { display: block; }
+    .panel.active {
+      display: block;
+    }
     .panel-title {
       margin: 0 0 4px;
       font-size: 20px;
@@ -226,7 +224,10 @@
       font-size: 14px;
       font-family: inherit;
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
     .choice-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -261,8 +262,13 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .btn:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-ghost {
       background: #1e293b;
       border: 1px solid var(--border);
@@ -338,7 +344,6 @@
   </aside>
 
   <main class="wrap">
-    <!-- 1. Release Type -->
     <section id="panel-type" class="panel active">
       <h1 class="panel-title">Release Type</h1>
       <p class="panel-sub">Select whether you are releasing a Single, EP, or Album.</p>
@@ -354,10 +359,10 @@
       <button class="btn" type="button" data-next="panel-artwork">Next: Artwork</button>
     </section>
 
-    <!-- 2. Artwork -->
     <section id="panel-artwork" class="panel">
       <h2 class="panel-title">Artwork</h2>
       <p class="panel-sub">Upload cover artwork first to unlock WAV track upload.</p>
       <label for="artworkInput">Cover Image (JPG or PNG)</label>
       <input id="artworkInput" type="file" accept="image/jpeg,image/png" />
-
+      <button id="uploadArtworkBtn" class="btn" type="button">Upload Artwork</button>
+      <div class="bar-wrap"><div id="artworkBar" class="bar"></div></div>
