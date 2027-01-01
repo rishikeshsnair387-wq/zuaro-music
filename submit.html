@@ -2078,49 +2078,129 @@ if (!folderId || !releaseId) {
 
     return { paint, reset };
   }
+  // Show Submit ONLY on Step 5 (rights), and hide Next on Step 5
+  const prevShowFn = show;
+  show = function (index) {
+    prevShowFn(index);
+    const isLast = current === STEP_KEYS.length - 1;
+    const sb = document.getElementById("submitBtn");
+    const nb = document.getElementById("nextBtn");
+    if (sb) {
+      sb.hidden = false;
+      sb.style.setProperty("display", isLast ? "inline-flex" : "none", "important");
+    }
+    if (nb) {
+      nb.style.setProperty("display", isLast ? "none" : "inline-flex", "important");
+    }
+  };
 
+  // Prevent duplicate / cloned uploads of the same artwork or track set
+  const zUploadedFingerprints = { artwork: new Set(), tracks: new Set() };
+  function fileFingerprint(inputId) {
+    const files = Array.from(document.getElementById(inputId)?.files || []);
+    return files.map((f) => f.name + ":" + f.size + ":" + f.lastModified).join("|");
+  }
+
+  document.addEventListener(
+    "click",
+    (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+
+      if (txt.includes("upload artwork")) {
+        const fp = fileFingerprint("coverArt");
+        if (fp && zUploadedFingerprints.artwork.has(fp)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (fp) zUploadedFingerprints.artwork.add(fp);
+      }
+
+      if (txt.includes("upload track")) {
+        const fp = fileFingerprint("audioFiles");
+        if (fp && zUploadedFingerprints.tracks.has(fp)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (fp) zUploadedFingerprints.tracks.add(fp);
+      }
+    },
+    true
+  );
+
+  // Track real progress from your status text without intercepting fetch()
   const artMeter = createUpMeter("artwork", "coverArt");
   const trackMeter = createUpMeter("tracks", "audioFiles");
-  const meters = { artwork: artMeter, tracks: trackMeter };
 
-  const origFetch = window.fetch.bind(window);
-  window.fetch = function (url, opts) {
-    const step = STEP_KEYS[current];
-    if (step !== "artwork" && step !== "tracks") {
-      return origFetch(url, opts);
+  setInterval(() => {
+    const artField = document.querySelector('#releaseForm .field[data-step="artwork"]');
+    const trkField = document.querySelector('#releaseForm .field[data-step="tracks"]');
+
+    if (artMeter && artField) {
+      const txt = artField.textContent || "";
+      const pctMatch = txt.match(/(\d{1,3})\s*%/);
+      if (pctMatch) {
+        zReal.artwork.total = zReal.artwork.total || 1;
+        zReal.artwork.startAt = zReal.artwork.startAt || Date.now();
+        zReal.artwork.sent = (parseInt(pctMatch[1], 10) / 100) * zReal.artwork.total;
+        artMeter.paint();
+      } else if (/artwork uploaded|artwork ready/i.test(txt)) {
+        const files = Array.from(document.getElementById("coverArt")?.files || []);
+        const bytes = files.reduce((s, f) => s + (f.size || 0), 0) || 1;
+        zReal.artwork.total = bytes;
+        zReal.artwork.sent = bytes;
+        zReal.artwork.startAt = zReal.artwork.startAt || Date.now() - 1000;
+        artMeter.paint();
+      }
     }
 
-    const inputId = step === "artwork" ? "coverArt" : "audioFiles";
-    const files = Array.from(document.getElementById(inputId)?.files || []);
-    const fileBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
-    const s = zReal[step];
-    if (!s.startAt && fileBytes > 0) {
-      s.total = fileBytes;
-      s.sent = 0;
-      s.startAt = Date.now();
-      meters[step]?.paint();
+    if (trackMeter && trkField) {
+      const txt = trkField.textContent || "";
+      const files = Array.from(document.getElementById("audioFiles")?.files || []);
+      const bytes = files.reduce((s, f) => s + (f.size || 0), 0) || 1;
+      const pctMatch = txt.match(/(\d{1,3})\s*%/);
+      const countMatch = txt.match(/\((\d+)\s*\/\s*(\d+)\)/);
+      if (pctMatch) {
+        zReal.tracks.total = bytes;
+        zReal.tracks.startAt = zReal.tracks.startAt || Date.now();
+        zReal.tracks.sent = (parseInt(pctMatch[1], 10) / 100) * bytes;
+        trackMeter.paint();
+      } else if (/track uploaded|all tracks uploaded|saved/i.test(txt)) {
+        zReal.tracks.total = bytes;
+        zReal.tracks.sent = bytes;
+        zReal.tracks.startAt = zReal.tracks.startAt || Date.now() - 1000;
+        trackMeter.paint();
+      } else if (countMatch && /uploading/i.test(txt)) {
+        const done = Math.max(0, parseInt(countMatch[1], 10) - 1);
+        const totalCount = Math.max(1, parseInt(countMatch[2], 10));
+        zReal.tracks.total = bytes;
+        zReal.tracks.startAt = zReal.tracks.startAt || Date.now();
+        zReal.tracks.sent = (done / totalCount) * bytes;
+        trackMeter.paint();
+      }
     }
+  }, 400);
 
-    const rawChunkBytes = Math.round(bodyByteLen(opts && opts.body) * 0.75);
-    const ctrl = new AbortController();
-    zActiveCtrls[step].add(ctrl);
-
-    const nextOpts = opts && opts.signal
-      ? opts
-      : Object.assign({}, opts || {}, { signal: ctrl.signal });
-
-    return origFetch(url, nextOpts)
-      .then((res) => {
-        if (s.total > 0 && rawChunkBytes > 0) {
-          s.sent = Math.min(s.total, s.sent + rawChunkBytes);
-          meters[step]?.paint();
+  // Only show "Successfully received" when the user taps Submit on Step 5
+  const formForSubmit = document.getElementById("releaseForm");
+  if (formForSubmit) {
+    formForSubmit.addEventListener(
+      "submit",
+      (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const msgEl = document.getElementById("statusMsg");
+        if (msgEl) {
+          msgEl.style.color = "#4ade80";
+          msgEl.textContent = "Successfully received";
         }
-        return res;
-      })
-      .finally(() => {
-        zActiveCtrls[step].delete(ctrl);
-      });
-  };
+      },
+      true
+    );
+  }
 
   show(0);
 })();
