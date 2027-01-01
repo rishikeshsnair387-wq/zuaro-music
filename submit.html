@@ -1643,55 +1643,48 @@ if (!folderId || !releaseId) {
             if (!folderId) {
               throw new Error("Upload Cover Artwork in Step 2 first.");
             }
+                       const CHUNK_SIZE = 500000;
             const uploadId = `trk_${Date.now()}_${i}`;
+            const totalChunks = Math.ceil(b64.length / CHUNK_SIZE);
             const startMs = Date.now();
-            const estSeconds = Math.max(4, (f.size || 1000000) / (65 * 1024));
-            let shownPct = 0;
 
             const paintBar = (pct) => {
-              shownPct = Math.max(shownPct, Math.min(100, Math.round(pct)));
-              upStatus.textContent = `Uploading ${f.name} (${i + 1}/${files.length})... ${shownPct}%`;
+              const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+              upStatus.textContent = `Uploading ${f.name} (${i + 1}/${files.length})... ${clamped}%`;
               const barBox = document.querySelector('#releaseForm .field[data-step="tracks"] .z-up-box');
               if (barBox) {
                 const elapsed = Math.max(0.5, (Date.now() - startMs) / 1000);
-                const sent = (f.size || 0) * (shownPct / 100);
+                const sent = (f.size || 0) * (clamped / 100);
                 const leftMb = Math.max(0, ((f.size || 0) - sent) / (1024 * 1024)).toFixed(2);
                 const kbps = Math.max(1, Math.round(sent / elapsed / 1024));
                 barBox.style.display = "block";
-                barBox.querySelector(".z-pct").textContent = shownPct + "%";
-                barBox.querySelector(".z-up-fill").style.width = shownPct + "%";
+                barBox.querySelector(".z-pct").textContent = clamped + "%";
+                barBox.querySelector(".z-up-fill").style.width = clamped + "%";
                 barBox.querySelector(".z-up-meta").textContent = leftMb + " MB left · " + kbps + " KB/s";
               }
             };
 
-            paintBar(1);
-            const tick = setInterval(() => {
-              const elapsed = (Date.now() - startMs) / 1000;
-              const target = Math.min(98, Math.floor((elapsed / estSeconds) * 98) + 1);
-              if (target > shownPct) paintBar(shownPct + 1);
-            }, 350);
-
-            try {
+            paintBar(0);
+            for (let idx = 0; idx < totalChunks; idx++) {
               await postJson({
                 action: "uploadChunk",
                 folderId,
                 uploadId,
-                index: 0,
-                chunk: b64
+                index: idx,
+                chunk: b64.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE)
               });
-              await postJson({
-                action: "finishFile",
-                folderId,
-                uploadId,
-                fileName: f.name,
-                mimeType: f.type || "audio/wav"
-              });
-              clearInterval(tick);
-              paintBar(100);
-            } catch (uploadErr) {
-              clearInterval(tick);
-              throw uploadErr;
+              paintBar(((idx + 1) / (totalChunks + 1)) * 100);
             }
+            await postJson({
+              action: "finishFile",
+              folderId,
+              uploadId,
+              fileName: f.name,
+              mimeType: f.type || "audio/wav"
+            });
+            window.__zuaroTrackUploaded = true;
+            paintBar(100);
+ 
           }
           
           if (!list.some((t) => t.fileName === f.name && t.size === f.size)) {
