@@ -181,7 +181,41 @@
     background-position: center top !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
-    background-attachment: scroll !important;
+    background-attachment: scroll !important; } body {
+    min-height: 100vh !important;
+    background-image: url("/submit-bg.png?v=1") !important;
+    background-position: center center !important;
+    background-size: cover !important;
+  }
+  .topbar {
+    margin: 18px 16px 6px !important;
+    background: rgba(6, 10, 26, 0.28) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(116, 152, 255, 0.42) !important;
+  }
+  .panel {
+    background: linear-gradient(155deg, rgba(16, 28, 72, 0.34), rgba(10, 12, 34, 0.46) 55%, rgba(62, 18, 98, 0.32)) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1.5px solid transparent !important;
+    background-clip: padding-box !important;
+    box-shadow:
+      0 0 0 1.5px rgba(96, 165, 250, 0.72),
+      0 0 22px rgba(59, 130, 246, 0.48),
+      0 0 42px rgba(168, 85, 247, 0.36),
+      inset 0 1px 0 rgba(191, 219, 254, 0.45),
+      inset 0 -1px 0 rgba(216, 180, 254, 0.35) !important;
+  }
+  .panel .card-btn {
+    background: rgba(8, 13, 34, 0.36) !important;
+    backdrop-filter: blur(6px) !important;
+    border: 1px solid rgba(129, 156, 255, 0.34) !important;
+  }
+  .panel input, .panel select, .panel textarea {
+    background: rgba(6, 10, 28, 0.34) !important;
+    border: 1px solid rgba(129, 156, 255, 0.36) !important;
+  }
     }
 </style>
 </head>
