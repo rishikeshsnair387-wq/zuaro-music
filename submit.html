@@ -1754,6 +1754,25 @@ if (!folderId || !releaseId) {
       if (current < STEP_KEYS.length - 1) show(current + 1);
     };
   }
+  document
+    .querySelectorAll("#zSideNav button, #zSideNav a, .z-sidebar button, .z-sidebar a, .z-submenu button, .z-submenu a")
+    .forEach((el) => {
+      if (/^[1-5]\.\s/.test((el.textContent || "").trim())) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+  const cleanBoxStyle = document.createElement("style");
+  cleanBoxStyle.textContent = `
+    #releaseForm .field input[type="file"] {
+      border: 0 !important;
+      outline: 0 !important;
+      background: none !important;
+      padding: 4px 0 !important;
+      box-shadow: none !important;
+    }
+  `;
+  document.head.appendChild(cleanBoxStyle);
 
   show(0);
 })();
