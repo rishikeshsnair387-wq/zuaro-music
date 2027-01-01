@@ -1,1004 +1,210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Artist Dashboard — ZUARO Music Distribution</title>
-  <style>
-    :root {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --surface-alt: #181d2b;
-      --border: #252c3f;
-      --text: #f3f5f9;
-      --muted: #9aa4b8;
-      --accent: #4f8cff;
-      --accent-hover: #3b78eb;
-      --badge: #1e2f52;
-      --ok-bg: #132c22;
-      --ok-text: #6ee7b7;
-      --warn-bg: #2f2612;
-      --warn-text: #fcd34d;
-      --off-bg: #2a1820;
-      --off-text: #fca5a5;
-    }
-html,
-body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-@media (max-width: 640px) {
-  body,
-  main,
-  section,
-  header,
-  .container,
-  .wrap {
-    max-width: 100% !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artist Dashboard — ZUARO Music Distribution</title>
+<style>
+  :root { --tx: #f8fafc; --mu: #a5b4d4; --cy: #38bdf8; --pu: #c084fc; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--tx);
+    background-color: #040611;
+    background-image:
+      radial-gradient(ellipse 90% 40% at 85% 0%, rgba(56, 114, 255, 0.34), transparent 62%),
+      radial-gradient(ellipse 75% 35% at 15% 5%, rgba(168, 85, 247, 0.3), transparent 60%),
+      url("/submit-bg.png?v=1");
+    background-position: center top;
+    background-size: cover;
+    background-repeat: no-repeat;
+    padding: 14px 14px 36px;
   }
-
-  p,
-  h1,
-  h2,
-  h3 {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    white-space: normal !important;
+  .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .glass {
+    position: relative;
+    border-radius: 20px;
+    padding: 16px;
+    background: linear-gradient(155deg, rgba(16, 28, 72, 0.42), rgba(10, 12, 34, 0.56) 55%, rgba(62, 18, 98, 0.4));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 0 1.4px rgba(96, 165, 250, 0.65), 0 0 20px rgba(59, 130, 246, 0.36), 0 0 36px rgba(168, 85, 247, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
-
-  .nav-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    width: 100%;
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+    background: rgba(12, 20, 48, 0.72); border: 1px solid rgba(116, 152, 255, 0.42);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
   }
-
-  #lookupForm,
-  .lookup-row,
-  .search-row {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    width: 100% !important;
+  .icon-btn span { width: 16px; height: 1.7px; background: var(--tx); border-radius: 2px; display: block; }
+  .brand { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .portal-pill {
+    margin-left: auto; font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+    padding: 4px 10px; border-radius: 999px; color: var(--cy);
+    background: rgba(14, 165, 233, 0.16); border: 1px solid rgba(56, 189, 248, 0.48); white-space: nowrap;
   }
-
-  #releaseInput {
-    width: 100% !important;
-    min-width: 0 !important;
-    flex: 1 1 100% !important;
-    box-sizing: border-box !important;
+  .act-row { display: grid; grid-template-columns: 1fr 1fr 1.55fr; gap: 9px; }
+  .act-btn, .act-grad {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; text-align: center;
+    padding: 10px 8px; border-radius: 12px; color: var(--tx); border: 1px solid rgba(129, 156, 255, 0.34);
+    background: rgba(10, 15, 36, 0.65); cursor: pointer;
   }
-
-  .kpi-grid,
-  .stats-grid,
-  .cards-grid,
-  .grid-3 {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
+  .act-grad { border: 0; font-weight: 700; background: linear-gradient(90deg, #0095ff 0%, #6366f1 50%, #c026d3 100%); box-shadow: 0 6px 20px rgba(147, 51, 234, 0.42); }
+  .hero-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .hero-av {
+    width: 68px; height: 68px; border-radius: 16px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(168, 85, 247, 0.48));
+    border: 1.5px solid rgba(192, 132, 252, 0.65);
+    display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800;
   }
-
-  .table-wrap,
-  .table-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
+  .hero-kicker { font-size: 12.5px; color: var(--mu); }
+  .hero-name { font-size: 24px; font-weight: 800; line-height: 1.15; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini-box { border-radius: 13px; padding: 10px; background: rgba(7, 11, 28, 0.56); border: 1px solid rgba(129, 156, 255, 0.28); }
+  .mini-lbl { font-size: 10.5px; color: var(--mu); }
+  .mini-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sec-title { font-size: 15px; font-weight: 700; }
+  .sec-link { font-size: 11.5px; color: var(--pu); text-decoration: none; font-weight: 600; }
+  .chart-svg { width: 100%; height: 110px; display: block; }
+  .tiles4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile {
+    text-decoration: none; color: var(--tx); text-align: center; padding: 12px 4px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(16, 28, 72, 0.46), rgba(46, 16, 86, 0.42));
+    box-shadow: 0 0 0 1.2px rgba(96, 165, 250, 0.58), 0 0 14px rgba(139, 92, 246, 0.26);
+    font-size: 11px; font-weight: 600; line-height: 1.25;
   }
-
-  table {
-    min-width: 560px;
-  }
-}  main > *,
-  section > *,
-  .container > * {
-    max-width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  [class*="grid"],
-  [class*="cols"],
-  [class*="split"],
-  [class*="two"] {
-    grid-template-columns: 1fr !important;
-    display: grid !important;
-    gap: 12px !important;
-  }
-
-  .card,
-  article,
-  .panel {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    overflow-x: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .container {
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-  }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1120px, 92%); margin: 0 auto; }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 18, 0.94);
-      position: sticky;
-      top: 0;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.95rem 0;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font-weight: 700;
-      font-size: 1.02rem;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
-    .brand-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #9ec0ff;
-      background: var(--badge);
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-    }
-.z-menu-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--surface, #131722);
-  color: var(--text, #f3f5f9);
-  border: 1px solid var(--border, #252c3f);
-  border-radius: 9px;
-  padding: 0.56rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.z-menu-btn:hover { border-color: var(--accent, #4f8cff); }
-
-.z-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 7, 13, 0.72);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease;
-  z-index: 998;
-}
-.z-backdrop.open { opacity: 1; pointer-events: auto; }
-
-.z-sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 272px;
-  max-width: 84vw;
-  height: 100dvh;
-  background: #0b0d14;
-  border-right: 1px solid var(--border, #252c3f);
-  display: flex;
-  flex-direction: column;
-  padding: 14px;
-  overflow-y: auto;
-  transform: translateX(-100%);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 999;
-  color: #cfd6e6;
-}
-.z-sidebar.open { transform: translateX(0); }
-
-.z-side-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.z-side-top strong { color: #fff; font-size: 15px; letter-spacing: 0.01em; }
-.z-close-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--border, #252c3f);
-  background: #141926;
-  color: #cfd6e6;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.z-side-search {
-  width: 100%;
-  background: #121622;
-  border: 1px solid var(--border, #252c3f);
-  border-radius: 8px;
-  padding: 8px 11px;
-  color: var(--text, #f3f5f9);
-  font-size: 12.5px;
-  margin-bottom: 14px;
-  outline: none;
-}
-.z-side-search:focus { border-color: var(--accent, #4f8cff); }
-
-.z-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid #1c2233;
-}
-.z-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1d2d52, #121829);
-  border: 1px solid #35518f;
-  color: #9ec0ff;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-.z-profile-name { font-size: 13px; font-weight: 800; color: #fff; }
-.z-plan-pill {
-  display: inline-block;
-  margin-top: 2px;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--badge, #1e2752);
-  color: #9ec0ff;
-}
-
-.z-nav-item,
-.z-group-toggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: transparent;
-  border: 0;
-  color: #b4bdd1;
-  text-decoration: none;
-  font-size: 12.5px;
-  font-weight: 500;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: left;
-  position: relative;
-}
-.z-nav-left { display: inline-flex; align-items: center; gap: 9px; }
-.z-ico { width: 15px; text-align: center; opacity: 0.85; font-size: 13px; }
-.z-nav-item:hover,
-.z-group-toggle:hover { background: #141a29; color: #fff; }
-.z-nav-item.active {
-  background: #151c2e;
-  color: #fff;
-  font-weight: 700;
-}
-.z-nav-item.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 99px;
-  background: var(--accent, #4f8cff);
-}
-
-.z-submenu {
-  display: none;
-  flex-direction: column;
-  margin: 2px 0 6px 15px;
-  padding-left: 10px;
-  border-left: 1px solid #252f44;
-}
-.z-group.open .z-submenu { display: flex; }
-.z-group.open .z-caret { transform: rotate(180deg); }
-.z-caret { font-size: 11px; opacity: 0.75; transition: transform 0.18s ease; }
-
-.z-extra-tools { display: none; flex-direction: column; }
-.z-extra-tools.open { display: flex; }
-.z-more-btn {
-  margin: 4px 0 2px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border, #252c3f);
-  background: #121724;
-  color: #9ec0ff;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  align-self: flex-start;
-}
-
-.z-divider { height: 1px; background: #1c2233; margin: 10px 0; }
-
-.z-payout-card {
-  background: #111521;
-  border: 1px solid #1f273b;
-  border-radius: 10px;
-  padding: 10px;
-  margin-top: 8px;
-}
-.z-payout-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: #9aa4b8;
-  margin-bottom: 6px;
-}
-.z-payout-row strong { color: #f3f5f9; }
-.z-payout-track {
-  height: 5px;
-  background: #1d2436;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.z-payout-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #4f8cff, #6ee7b7);
-  border-radius: 999px;
-}
-
-.z-side-foot {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid #1c2233;
-  font-size: 10.5px;
-  color: #77829c;
-  display: grid;
-  gap: 5px;
-}
-.z-live-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #6ee7b7;
-  margin-right: 5px;
-}
-
-    .nav-actions { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.62rem 1.05rem;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
-
-    main { padding: 2rem 0 3.5rem; display: grid; gap: 1.5rem; }
-
-    .top-bar {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
-    h2 { font-size: 1.15rem; }
-    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 0.25rem; }
-
-    .lookup-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-
-    .input {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.62rem 0.9rem;
-      border-radius: 9px;
-      font-size: 0.9rem;
-      min-width: 210px;
-      outline: none;
-    }
-
-    .input:focus { border-color: var(--accent); }
-
-    .status-banner {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.85rem 1.1rem;
-      font-size: 0.87rem;
-      color: var(--muted);
-    }
-
-    .status-banner strong { color: var(--text); }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-
-    .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 0.35rem; line-height: 1.2; }
-    .kpi-meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.35rem; }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 0.8rem;
-    }
-
-    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
-    }
-
-    table { width: 100%; border-collapse: collapse; min-width: 680px; text-align: left; }
-
-    th, td {
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      background: var(--surface-alt);
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    .empty-row {
-      color: var(--muted);
-      text-align: center;
-      padding: 1.5rem 1rem;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 0.22rem 0.62rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .status-live { background: var(--ok-bg); color: var(--ok-text); }
-    .status-qc { background: var(--warn-bg); color: var(--warn-text); }
-    .status-off { background: var(--off-bg); color: var(--off-text); }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1rem;
-    }
-
-    .checklist {
-      list-style: none;
-      display: grid;
-      gap: 0.55rem;
-      margin-top: 0.75rem;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .checklist strong { color: var(--text); }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem 0;
-      color: var(--muted);
-      font-size: 0.85rem;
-      text-align: center;
-    }
-  </style>
+  .tile-ico { display: block; font-size: 18px; margin-bottom: 5px; color: var(--cy); }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .filter-bar input { flex: 1; background: rgba(7, 11, 28, 0.65); border: 1px solid rgba(129, 156, 255, 0.34); border-radius: 10px; padding: 8px 10px; color: var(--tx); font-size: 12.5px; }
+  .pill-ghost { text-decoration: none; color: var(--tx); font-size: 11.5px; font-weight: 600; padding: 7px 11px; border-radius: 999px; background: rgba(12, 18, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.36); cursor: pointer; white-space: nowrap; }
+  .rel-row { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 13px; background: rgba(7, 11, 28, 0.55); border: 1px solid rgba(129, 156, 255, 0.25); margin-bottom: 8px; }
+  .rel-art { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; background: linear-gradient(135deg, #dc2626, #450a0a); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+  .rel-mid { flex: 1; min-width: 0; }
+  .rel-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rel-meta { font-size: 11px; color: var(--mu); }
+  .empty-msg { font-size: 12.5px; color: var(--mu); padding: 8px 2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big-num { font-size: 24px; font-weight: 800; margin: 4px 0; }
+  .sub-txt { font-size: 11.5px; color: var(--mu); margin-bottom: 10px; }
+  .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .help-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(3, 5, 10, 0.7); z-index: 40; }
+  .backdrop.open { display: block; }
+  .drawer { display: none; position: fixed; top: 0; left: 0; bottom: 0; width: 250px; z-index: 50; padding: 18px 14px; background: rgba(9, 13, 30, 0.96); border-right: 1px solid rgba(96, 165, 250, 0.5); }
+  .drawer.open { display: block; }
+  .drawer a { display: block; text-decoration: none; color: var(--tx); padding: 11px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 6px; background: rgba(255, 255, 255, 0.04); }
+</style>
 </head>
-<body><div class="z-backdrop" id="zBackdrop"></div>
-
-<aside class="z-sidebar" id="zSidebar" aria-label="Portal Navigation">
-  <div class="z-side-top">
-    <strong>Menu</strong>
-    <button type="button" class="z-close-btn" id="zCloseMenu" aria-label="Close menu">×</button>
+<body>
+<div id="dashBackdrop" class="backdrop" onclick="toggleDashDrawer(false)"></div>
+<aside id="dashDrawer" class="drawer">
+  <a href="index.html">Home</a>
+  <a href="dashboard.html">Artist Dashboard</a>
+  <a href="submit.html">+ Submit New Release</a>
+  <a href="login.html">Sign out</a>
+</aside>
+<main class="wrap">
+  <header class="glass topbar">
+    <button class="icon-btn" type="button" aria-label="Menu" onclick="toggleDashDrawer(true)"><span></span><span></span><span></span></button>
+    <div class="brand">ZUARO Music Distribution</div>
+    <span class="portal-pill">ARTIST PORTAL</span>
+  </header>
+  <div class="act-row">
+    <button class="act-btn" type="button" onclick="toggleDashDrawer(true)">&#9776; Menu</button>
+    <a class="act-btn" href="index.html">&#8962; Home</a>
+    <a class="act-grad" href="submit.html">+ Submit New Release</a>
   </div>
-
-  <input type="search" class="z-side-search" id="zSideSearch" placeholder="Search pages..." />
-
-  <div class="z-profile">
-    <div class="z-avatar">Z</div>
-    <div>
-      <div class="z-profile-name">ZUARO</div>
-      <span class="z-plan-pill">Free · 70% Split</span>
-    </div>
-  </div>
-
-  <nav id="zSideNav">
-    <a href="dashboard.html" class="z-nav-item active" data-label="dashboard overview home">
-      <span class="z-nav-left"><span class="z-ico">⌂</span>Dashboard</span>
-    </a>
-
-    <div class="z-group open">
-      <button type="button" class="z-group-toggle">
-        <span class="z-nav-left"><span class="z-ico">♫</span>Releases</span>
-        <span class="z-caret">⌄</span>
-      </button>
-      <div class="z-submenu">
-        <a href="dashboard.html#catalog" class="z-nav-item" data-label="all releases catalog queue">All Releases</a>
-        <a href="submit.html" class="z-nav-item" data-label="new release submit upload">New Release</a>
-        <a href="dashboard.html#tracks" class="z-nav-item" data-label="tracks audio wav">Tracks</a>
-        <a href="dashboard.html#delivery" class="z-nav-item" data-label="delivery logs status 3-7 day">Delivery Logs</a>
+  <section class="glass">
+    <div class="hero-top">
+      <div class="hero-av">Z</div>
+      <div>
+        <div class="hero-kicker">Welcome Back,</div>
+        <div class="hero-name">Artist</div>
+        <div class="hero-kicker">70% Free &bull; 85% Monthly &bull; 95% Yearly</div>
       </div>
     </div>
-
-    <div class="z-group">
-      <button type="button" class="z-group-toggle">
-        <span class="z-nav-left"><span class="z-ico">₹</span>Wallet</span>
-        <span class="z-caret">⌄</span>
-      </button>
-      <div class="z-submenu">
-        <a href="dashboard.html#royalties" class="z-nav-item" data-label="net royalty balance payout 700">Royalty Balance</a>
-        <a href="dashboard.html#splits" class="z-nav-item" data-label="royalty splits 70 85 95">Royalty Splits</a>
-      </div>
+    <div class="stats3">
+      <div class="mini-box"><div class="mini-lbl">Total Releases</div><div id="statReleases" class="mini-val">0</div></div>
+      <div class="mini-box"><div class="mini-lbl">Total Streams</div><div id="statStreams" class="mini-val">0</div></div>
+      <div class="mini-box"><div class="mini-lbl">Total Earnings</div><div id="statEarnings" class="mini-val">&#8377;0</div></div>
     </div>
-
-    <div class="z-group">
-      <button type="button" class="z-group-toggle">
-        <span class="z-nav-left"><span class="z-ico">◔</span>Analytics</span>
-        <span class="z-caret">⌄</span>
-      </button>
-      <div class="z-submenu">
-        <a href="dashboard.html#reports" class="z-nav-item" data-label="reports streams">Reports</a>
-        <a href="dashboard.html#content-id" class="z-nav-item" data-label="youtube content id policy ai">Content ID</a>
-      </div>
-    </div>
-
-    <div class="z-divider"></div>
-
-    <a href="submit.html" class="z-nav-item" data-label="quick submit release">
-      <span class="z-nav-left"><span class="z-ico">＋</span>Submit Release</span>
-    </a>
-    <a href="index.html" class="z-nav-item" data-label="home landing plans pricing">
-      <span class="z-nav-left"><span class="z-ico">◈</span>Home &amp; Plans</span>
-    </a>
-
-    <div class="z-extra-tools" id="zExtraTools">
-      <a href="dashboard.html#content-id" class="z-nav-item" data-label="content id rules no full ai">
-        <span class="z-nav-left"><span class="z-ico">✓</span>Content ID Rules</span>
-      </a>
-      <a href="login.html" class="z-nav-item" data-label="switch account login sign out">
-        <span class="z-nav-left"><span class="z-ico">⇄</span>Switch Account</span>
-      </a>
-    </div>
-    <button type="button" class="z-more-btn" id="zMoreBtn">Show More ⌄</button>
+  </section>
+  <section class="glass">
+    <div class="sec-head"><span class="sec-title">Your Performance</span><span class="pill-ghost">Last 30 Days</span></div>
+    <svg class="chart-svg" viewBox="0 0 360 110" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lineG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#e879f9"/></linearGradient>
+        <linearGradient id="fillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a855f7" stop-opacity="0.35"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0,92 C50,55 95,88 145,50 C195,18 235,80 285,56 C320,40 342,32 360,24 L360,110 L0,110 Z" fill="url(#fillG)"/>
+      <path d="M0,92 C50,55 95,88 145,50 C195,18 235,80 285,56 C320,40 342,32 360,24" fill="none" stroke="url(#lineG)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="356" cy="25" r="4.5" fill="#ffffff"/>
+    </svg>
+  </section>
+  <nav class="tiles4">
+    <a class="tile" href="submit.html"><span class="tile-ico">&#9729;</span>Upload<br>Artwork</a>
+    <a class="tile" href="submit.html"><span class="tile-ico">&#9835;</span>Upload<br>Track</a>
+    <a class="tile" href="submit.html"><span class="tile-ico">&#10003;</span>View<br>Credits</a>
+    <a class="tile" href="login.html"><span class="tile-ico">&#9881;</span>Account<br>Settings</a>
   </nav>
 
-  <div class="z-payout-card">
-    <div class="z-payout-row">
-      <span>Payout Target</span>
-      <strong>₹700 min</strong>
+  <section class="glass">
+    <div class="sec-head">
+      <span class="sec-title">Recent Releases</span>
+      <span id="apiNote" class="sec-link">Ready</span>
     </div>
-    <div class="z-payout-track">
-      <div class="z-payout-fill"></div>
+    <div class="filter-bar">
+      <input id="filterInput" type="text" placeholder="Filter by Release ID">
+      <button class="pill-ghost" type="button" onclick="loadReleases()">Refresh</button>
     </div>
+    <div id="recentContainer"></div>
+  </section>
+
+  <section class="glass">
+    <div class="sec-title">Submit Your Next Release</div>
+    <div class="sub-txt">Get your music on top platforms worldwide</div>
+    <a class="act-grad" style="display:inline-block;padding:11px 16px" href="submit.html">+ Submit New Release &rarr;</a>
+  </section>
+
+  <div class="grid2">
+    <section class="glass">
+      <div class="sec-title">Your Balance</div>
+      <div id="balanceVal" class="big-num">&#8377;0</div>
+      <div id="payoutNote" class="sub-txt">Reach &#8377;700 to get payout</div>
+      <button id="withdrawBtn" class="pill-ghost" type="button" disabled>Withdraw</button>
+    </section>
+    <section class="glass">
+      <div class="sec-title">Delivery Window</div>
+      <div class="big-num">3&ndash;7 Days</div>
+      <div class="sub-txt">After human QC &amp; rights clearance</div>
+      <a class="pill-ghost" href="submit.html">View Details &rarr;</a>
+    </section>
   </div>
 
-  <div class="z-side-foot">
-    <div><span class="z-live-dot"></span>Delivery window: 3–7 days</div>
-    <div>© 2026 ZUARO Music Distribution</div>
-  </div>
-</aside>
-
-  <header>
-    <div class="container nav">
-      <a href="./" class="brand">
-        <span>ZUARO Music Distribution</span>
-        <span class="brand-pill">Artist Portal</span>
-      </a>
-      <div class="nav-actions"><button type="button" class="z-menu-btn" id="zOpenMenu">☰ Menu</button>
-        <a href="./" class="btn btn-secondary">Home</a>
-        <a href="./submit.html" class="btn btn-primary">+ Submit New Release</a>
-      </div>
+  <section class="glass">
+    <div class="sec-head">
+      <span class="sec-title">Quick Stats</span>
+      <span class="sec-link">Content ID Eligible</span>
     </div>
-  </header>
-
-  <main class="container">
-    <div class="top-bar">
-      <div>
-        <h1>Artist Dashboard</h1>
-        <p class="subtitle">
-          Track 3–7 day release delivery, YouTube Content ID eligibility, and your ₹700 minimum payout.
-        </p>
-      </div>
-
-      <form class="lookup-form" id="lookupForm">
-        <input
-          type="text"
-          id="releaseInput"
-          class="input"
-          placeholder="Filter by Release ID (or leave blank)"
-          aria-label="Release ID"
-        />
-        <button type="submit" class="btn btn-primary">Check Status</button>
-        <button type="button" id="refreshBtn" class="btn btn-secondary">Refresh</button>
-      </form>
+    <div class="stats4">
+      <div class="mini-box"><div class="mini-lbl">Total Plays</div><div id="quickPlays" class="mini-val">0</div></div>
+      <div class="mini-box"><div class="mini-lbl">Plan Split</div><div class="mini-val">70%</div></div>
+      <div class="mini-box"><div class="mini-lbl">Countries</div><div class="mini-val">120+</div></div>
+      <div class="mini-box"><div class="mini-lbl">Rights</div><div class="mini-val">100%</div></div>
     </div>
+  </section>
 
-    <div class="status-banner" id="lookupNote">
-      Loading releases from Google Drive backend...
+  <section class="glass help-row">
+    <div>
+      <div class="sec-title">Need Help?</div>
+      <div class="sub-txt" style="margin-bottom:0">Stereo WAV master &bull; Square cover art &bull; No full AI tracks</div>
     </div>
-
-    <section class="kpi-grid" aria-label="Account summary">
-      <div class="card">
-        <div class="kpi-label">Active Plan &amp; Split</div>
-        <div class="kpi-value" id="kpiSplit">70%</div>
-        <div class="kpi-meta" id="kpiPlan">70% Free · 85% Monthly · 95% Yearly</div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Net Royalty Balance</div>
-        <div class="kpi-value" id="kpiBalance">₹0</div>
-        <div class="kpi-meta" id="kpiPayoutNote">₹700 more to reach ₹700 payout minimum</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="payoutBar" style="width: 0%;"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Delivery Window</div>
-        <div class="kpi-value">3–7 Days</div>
-        <div class="kpi-meta">After human QC &amp; rights clearance</div>
-      </div>
-
-      <div class="card">
-        <div class="kpi-label">Content ID Policy</div>
-        <div class="kpi-value" id="kpiCid">Eligible</div>
-        <div class="kpi-meta">Free, Monthly &amp; Yearly (no full AI tracks)</div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-head">
-        <h2>Catalog &amp; Release Queue</h2>
-        <span class="subtitle" id="artistLabel">No release loaded</span>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Release ID</th>
-              <th>Title</th>
-              <th>Release Window</th>
-              <th>Content ID</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="releaseRows">
-            <tr>
-              <td colspan="5" class="empty-row">
-                Loading releases...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="two-col">
-      <div class="card">
-        <h2>Payout Rules (Worldwide)</h2>
-        <ul class="checklist">
-          <li><strong>Minimum Payout:</strong> ₹700 net balance (or equivalent currency).</li>
-          <li><strong>Royalty Splits:</strong> 70% Free Trial · 85% Monthly · 95% Yearly.</li>
-          <li><strong>Ownership:</strong> 100% copyright stays with the artist.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h2>Upload &amp; Rights Checklist</h2>
-        <ul class="checklist">
-          <li><strong>Audio Master:</strong> Stereo WAV with clean headroom.</li>
-          <li><strong>Cover Art:</strong> Square high-res image matching release metadata.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">ZUARO Music Distribution · Artist Portal</div>
-  </footer>
-
-  <script>
-    const DEPLOY_ID = 'AKfycbypFPBIopda_oOEvirzPj1NASxbRCI4Qmf9HlBQbqPgqC79pqPM4YyYCLnqOtM9ZJGl';
-    
-    const host = ['script', 'goo' + 'gle', 'c' + 'om'].join('.');
-    const API_URL = 'https://' + host + '/macros/s/' + DEPLOY_ID + '/exec';
-
-
-    let allReleases = [];
-
-    const lookupForm = document.getElementById('lookupForm');
-    const releaseInput = document.getElementById('releaseInput');
-    const refreshBtn = document.getElementById('refreshBtn');
-    const lookupNote = document.getElementById('lookupNote');
-    const releaseRows = document.getElementById('releaseRows');
-    const artistLabel = document.getElementById('artistLabel');
-    const kpiBalance = document.getElementById('kpiBalance');
-    const kpiPayoutNote = document.getElementById('kpiPayoutNote');
-    const payoutBar = document.getElementById('payoutBar');
-
-    function escapeHtml(value) {
-      const div = document.createElement('div');
-      div.textContent = String(value ?? '');
-      return div.innerHTML;
-    }
-
-    function statusBadge(status) {
-      const s = String(status || 'Pending Review').toLowerCase();
-      if (s.includes('live') || s.includes('approved') || s.includes('distributed')) {
-        return `<span class="status status-live">${escapeHtml(status)}</span>`;
-      }
-      if (s.includes('reject') || s.includes('takedown') || s.includes('hold')) {
-        return `<span class="status status-off">${escapeHtml(status)}</span>`;
-      }
-      return `<span class="status status-qc">${escapeHtml(status || 'Pending Review')}</span>`;
-    }
-
-    function updateKpis(releases) {
-      const totalRoyalties = releases.reduce((sum, r) => sum + (Number(r.royalties) || 0), 0);
-      kpiBalance.textContent = `₹${totalRoyalties.toLocaleString('en-IN')}`;
-
-      const pct = Math.min(100, Math.max(0, (totalRoyalties / PAYOUT_MIN) * 100));
-      payoutBar.style.width = `${pct}%`;
-
-      if (totalRoyalties >= PAYOUT_MIN) {
-        kpiPayoutNote.textContent = 'Eligible for payout (₹700 minimum reached)';
-      } else {
-        const remaining = PAYOUT_MIN - totalRoyalties;
-        kpiPayoutNote.textContent = `₹${remaining.toLocaleString('en-IN')} more to reach ₹700 payout minimum`;
-      }
-    }
-
-    function renderReleases(filterId = '') {
-      const query = filterId.trim().toLowerCase();
-      const filtered = query
-        ? allReleases.filter((r) => String(r.releaseId || '').toLowerCase().includes(query))
-        : allReleases;
-
-      updateKpis(filtered);
-
-      if (!filtered.length) {
-        releaseRows.innerHTML = `
-          <tr>
-            <td colspan="5" class="empty-row">
-              ${query ? `No release found matching "${escapeHtml(filterId)}".` : 'No releases found in ZUARO Releases yet.'}
-            </td>
-          </tr>
-        `;
-        artistLabel.textContent = query ? '0 matches' : '0 releases';
-        return;
-      }
-
-      artistLabel.textContent = `${filtered.length} release${filtered.length === 1 ? '' : 's'} shown`;
-
-      releaseRows.innerHTML = filtered.map((r) => {
-        const cid = r.contentId === false ? 'Not Eligible' : 'Eligible';
-        const windowText = r.releaseDate || '3–7 Days QC';
-        return `
-          <tr>
-            <td><strong>${escapeHtml(r.releaseId || '—')}</strong></td>
-            <td>${escapeHtml(r.title || 'Untitled')}</td>
-            <td>${escapeHtml(windowText)}</td>
-            <td>${escapeHtml(r.contentIdStatus || cid)}</td>
-            <td>${statusBadge(r.status)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    async function loadReleases() {
-      lookupNote.innerHTML = 'Syncing with <strong>ZUARO Releases</strong> backend...';
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'Backend returned success: false');
-
-        allReleases = Array.isArray(data.releases) ? data.releases : [];
-        lookupNote.innerHTML = `Connected. Loaded <strong>${allReleases.length}</strong> release${allReleases.length === 1 ? '' : 's'} from Google Drive.`;
-        renderReleases(releaseInput.value);
-      } catch (err) {
-        lookupNote.innerHTML = `Could not load releases: <strong>${escapeHtml(err.message)}</strong>`;
-        releaseRows.innerHTML = `
-          <tr>
-            <td colspan="5" class="empty-row">
-              Failed to reach API. Verify the Apps Script deployment is set to <strong>Anyone</strong>.
-            </td>
-          </tr>
-        `;
-      }
-    }
-
-    lookupForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      renderReleases(releaseInput.value);
-    });
-
-    refreshBtn.addEventListener('click', loadReleases);
-
-    loadReleases();
-    </script>
-  <script type="module">
-    const { initializeApp } = await import(
-      "https://" + "www.gstatic" + ".com/firebasejs/10.14.1/firebase-app.js"
-    );
-    const { getAuth, onAuthStateChanged, signOut } = await import(
-      "https://" + "www.gstatic" + ".com/firebasejs/10.14.1/firebase-auth.js"
-    );
-
-    const app = initializeApp({
-      apiKey: "AIzaSyC3xWF9M4JcHNVPkto2l6I_aGxOubCVk74",
-      authDomain: "zuaro-music" + ".firebaseapp" + ".com",
-      projectId: "zuaro-music",
-      storageBucket: "zuaro-music" + ".firebasestorage" + ".app",
-      messagingSenderId: "804434664553",
-      appId: "1:804434664553:web:21d3a2ba2df726a84d16f8"
-    });
-
-    const auth = getAuth(app);
-
-    onAuthStateChanged(auth, (user) => {
-      if (!user) window.location.replace("/login.html");
-    });
-
-    const btn = document.createElement("button");
-    btn.textContent = "Sign out";
-    btn.style.cssText =
-      "position:fixed;right:16px;bottom:16px;z-index:9999;padding:10px 16px;" +
-      "border-radius:10px;border:1px solid #334155;background:#0f172a;" +
-      "color:#f8fafc;font-size:14px;font-weight:600;cursor:pointer;";
-    btn.onclick = async () => {
-      await signOut(auth);
-      window.location.replace("/login.html");
-    };
-    document.body.appendChild(btn);
-  </script>
-<script>
-  (() => {
-    const sidebar = document.getElementById("zSidebar");
-    const backdrop = document.getElementById("zBackdrop");
-    const openBtn = document.getElementById("zOpenMenu");
-    const closeBtn = document.getElementById("zCloseMenu");
-    const searchInput = document.getElementById("zSideSearch");
-    const moreBtn = document.getElementById("zMoreBtn");
-    const extraTools = document.getElementById("zExtraTools");
-    const mainBar = document.getElementById("payoutBar");
-    const sideBar = document.querySelector(".z-payout-fill");
-
-    const syncPayout = () => {
-      if (mainBar && sideBar) {
-        sideBar.style.width = mainBar.style.width || "0%";
-      }
-    };
-
-    const toggleDrawer = (state) => {
-      if (!sidebar || !backdrop) return;
-      if (state) syncPayout();
-      sidebar.classList.toggle("open", state);
-      backdrop.classList.toggle("open", state);
-    };
-
-    if (openBtn) openBtn.addEventListener("click", () => toggleDrawer(true));
-    if (closeBtn) closeBtn.addEventListener("click", () => toggleDrawer(false));
-    if (backdrop) backdrop.addEventListener("click", () => toggleDrawer(false));
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") toggleDrawer(false);
-    });
-
-    document.querySelectorAll(".z-group-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        btn.closest(".z-group").classList.toggle("open");
-      });
-    });
-
-    if (moreBtn && extraTools) {
-      moreBtn.addEventListener("click", () => {
-        const isOpen = extraTools.classList.toggle("open");
-        moreBtn.textContent = isOpen ? "Show Less ⌃" : "Show More ⌄";
-      });
-    }
-
-    if (searchInput) {
-      searchInput.addEventListener("input", (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        document.querySelectorAll("#zSideNav .z-nav-item").forEach((link) => {
-          const haystack = (link.textContent + " " + (link.dataset.label || "")).toLowerCase();
-          link.style.display = haystack.includes(q) ? "flex" : "none";
-        });
-        if (q) {
-          document.querySelectorAll(".z-group").forEach((g) => g.classList.add("open"));
-          if (extraTools) extraTools.classList.add("open");
-        }
-      });
-    }
-  })();
-</script>
-
+    <a class="pill-ghost" href="index.html">Contact Support &rarr;</a>
+  </section>
+</main>
+<script src="dashboard.js?v=1"></script>
 </body>
 </html>
