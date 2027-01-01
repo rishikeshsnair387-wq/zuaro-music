@@ -217,6 +217,22 @@
     border: 1px solid rgba(129, 156, 255, 0.36) !important;
   }
     }
+</style><style>
+  #p-meta .meta-block { padding: 14px 0 18px; border-bottom: 1px solid rgba(129, 156, 255, 0.2); }
+  #p-meta .meta-head { display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+  #p-meta .meta-dot { width: 9px; height: 9px; border-radius: 999px; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.65); }
+  #p-meta .meta-hint { margin: 0 0 10px; font-size: 12px; color: #94a3b8; line-height: 1.45; }
+  #p-meta .meta-note { margin: 8px 0 10px; padding: 9px 11px; border-radius: 10px; background: rgba(15, 23, 42, 0.48); border: 1px solid rgba(129, 156, 255, 0.22); font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
+  #p-meta .meta-sub { margin-top: 6px; font-size: 11.5px; color: #94a3b8; }
+  #p-meta .meta-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #p-meta .tog-row { display: flex !important; align-items: center; gap: 10px; margin: 12px 0 0 !important; font-size: 13px !important; color: #e2e8f0 !important; cursor: pointer; }
+  #p-meta .tog-row input { display: none !important; }
+  #p-meta .tog-ui { position: relative; width: 34px; height: 19px; border-radius: 999px; background: rgba(148, 163, 184, 0.28); flex-shrink: 0; transition: background 0.18s ease; }
+  #p-meta .tog-ui::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 14px; height: 14px; border-radius: 999px; background: #f8fafc; transition: transform 0.18s ease; }
+  #p-meta .tog-row input:checked + .tog-ui { background: #7c3aed; }
+  #p-meta .tog-row input:checked + .tog-ui::after { transform: translateX(15px); }
+  #p-meta .chk-row { display: flex !important; align-items: center; gap: 9px; margin: 12px 0 0 !important; font-size: 13px !important; color: #e2e8f0 !important; cursor: pointer; }
+  #p-meta .chk-row input { width: 16px !important; height: 16px !important; padding: 0 !important; accent-color: #7c3aed; }
 </style>
 </head>
 <body>
@@ -313,27 +329,136 @@
     <button class="btn" type="button" onclick="goPanel('p-meta')">Next: Release Time &amp; Language</button>
   </section>
   <section id="p-meta" class="panel">
-    <h2>Release Time, Language, C &amp; P Line</h2>
-    <label for="releaseDate">Release Date</label>
-    <input id="releaseDate" type="date">
-    <label for="releaseTime">Release Time</label>
-    <input id="releaseTime" type="time" value="00:00">
-    <label for="timeZone">Time Zone Mode</label>
-    <select id="timeZone"><option value="local">Midnight listener local time</option><option value="IST">Fixed IST (Asia/Kolkata)</option><option value="UTC">Fixed UTC</option></select>
-    <label for="language">Language</label>
-    <select id="language"><option>Malayalam</option><option>English</option><option>Hindi</option><option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Instrumental</option><option>Other</option></select>
-    <label for="cLine">C Line</label>
-    <input id="cLine" type="text" placeholder="2027 ZUARO Records">
-    <label for="pLine">P Line</label>
-    <input id="pLine" type="text" placeholder="2027 ZUARO Records">
-    <label for="genre">Genre</label>
-    <input id="genre" type="text" placeholder="Pop, Hip-Hop, Indie, Film">
-    <label for="explicitFlag">Explicit Content</label>
-    <select id="explicitFlag"><option value="clean">Clean</option><option value="explicit">Explicit</option></select>
-    <label for="upcCode">UPC / EAN (optional)</label>
-    <input id="upcCode" type="text" placeholder="Leave blank to auto-assign">
-    <label for="plan">Plan</label>
-    <select id="plan"><option value="free">Free (70% split)</option><option value="monthly">Monthly (85% split)</option><option value="yearly">Yearly (95% split)</option></select>
+    <div class="meta-block">
+      <div class="meta-head"><span>Release Date</span><span class="meta-dot"></span></div>
+      <p class="meta-hint">Pick the release date shown on stores and platforms.</p>
+      <label for="releaseDate">Release Date</label>
+      <input id="releaseDate" type="date">
+
+      <label class="tog-row">
+        <input type="checkbox" onchange="document.getElementById('origDateBox').style.display=this.checked?'block':'none'">
+        <span class="tog-ui"></span>
+        <span>Add an original release date</span>
+      </label>
+      <div id="origDateBox" style="display:none">
+        <label for="origReleaseDate">Original Release Date</label>
+        <input id="origReleaseDate" type="date">
+      </div>
+
+      <label class="tog-row">
+        <input type="checkbox" onchange="document.getElementById('preOrderBox').style.display=this.checked?'block':'none'">
+        <span class="tog-ui"></span>
+        <span>Pre-order date</span>
+      </label>
+      <div id="preOrderBox" style="display:none">
+        <label for="preOrderDate">Pre-order Date</label>
+        <input id="preOrderDate" type="date">
+      </div>
+
+      <label class="tog-row">
+        <input type="checkbox" checked onchange="document.getElementById('tzBox').style.display=this.checked?'block':'none'">
+        <span class="tog-ui"></span>
+        <span>Define time and time zone (optional)</span>
+      </label>
+      <div id="tzBox">
+        <p class="meta-note">If you do not pick a specific time, your release goes live at midnight in each territory.</p>
+        <div class="meta-grid2">
+          <div>
+            <label for="timeZone">Select time zone</label>
+            <select id="timeZone">
+              <option value="IST">Asia/Kolkata (UTC+05:30)</option>
+              <option value="local">Midnight listener local time</option>
+              <option value="UTC">UTC (UTC+00:00)</option>
+            </select>
+          </div>
+          <div>
+            <label for="releaseTime">Release Time</label>
+            <input id="releaseTime" type="time" value="00:00">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta-block">
+      <div class="meta-head"><span>Genre</span><span class="meta-dot"></span></div>
+      <p class="meta-hint">Pick the genre that best defines your release. Only a primary genre is required.</p>
+      <label for="genre">Primary Genre</label>
+      <select id="genre">
+        <option value="Hip-Hop/Rap">Hip-Hop/Rap</option>
+        <option value="Pop">Pop</option>
+        <option value="Indie">Indie</option>
+        <option value="Film / Soundtrack">Film / Soundtrack</option>
+        <option value="Electronic">Electronic</option>
+        <option value="R&B/Soul">R&amp;B/Soul</option>
+        <option value="Rock">Rock</option>
+        <option value="Devotional">Devotional</option>
+      </select>
+      <label for="secondaryGenre">Secondary Genre</label>
+      <select id="secondaryGenre">
+        <option value="">None (optional)</option>
+        <option value="Phonk / Funk Carioca">Phonk / Funk Carioca</option>
+        <option value="Alternative">Alternative</option>
+        <option value="Lo-Fi">Lo-Fi</option>
+        <option value="Folk">Folk</option>
+        <option value="Classical">Classical</option>
+      </select>
+      <div class="meta-sub">Secondary genre is not required.</div>
+    </div>
+
+    <div class="meta-block">
+      <div class="meta-head"><span>Language</span><span class="meta-dot"></span></div>
+      <p class="meta-hint">Choose the primary language of your release. Check the box if there are no lyrics.</p>
+      <label for="language">Language</label>
+      <select id="language">
+        <option>Malayalam</option>
+        <option>Hindi</option>
+        <option>English</option>
+        <option>Tamil</option>
+        <option>Telugu</option>
+        <option>Kannada</option>
+        <option>Instrumental</option>
+        <option>Other</option>
+      </select>
+      <label class="chk-row">
+        <input id="instrumentalChk" type="checkbox" onchange="if(this.checked)document.getElementById('language').value='Instrumental'">
+        <span>No lyrics / instrumental</span>
+      </label>
+    </div>
+
+    <div class="meta-block">
+      <div class="meta-head"><span>Label</span><span class="meta-dot"></span></div>
+      <p class="meta-hint">Use your artist name, real name, or label entity. Avoid website links.</p>
+      <label for="labelName">Record Label Name</label>
+      <input id="labelName" type="text" placeholder="ZUARO Records">
+    </div>
+
+    <div class="meta-block">
+      <div class="meta-head"><span>Copyright Line</span><span class="meta-dot"></span></div>
+      <label for="cLine">C Line</label>
+      <input id="cLine" type="text" placeholder="2027 ZUARO Records">
+      <label for="pLine">P Line</label>
+      <input id="pLine" type="text" placeholder="2027 ZUARO Records">
+      <div class="meta-grid2">
+        <div>
+          <label for="explicitFlag">Explicit Content</label>
+          <select id="explicitFlag">
+            <option value="clean">Clean</option>
+            <option value="explicit">Explicit</option>
+          </select>
+        </div>
+        <div>
+          <label for="plan">Plan</label>
+          <select id="plan">
+            <option value="free">Free (70% split)</option>
+            <option value="monthly">Monthly (85% split)</option>
+            <option value="yearly">Yearly (95% split)</option>
+          </select>
+        </div>
+      </div>
+      <label for="upcCode">UPC / EAN (optional)</label>
+      <input id="upcCode" type="text" placeholder="Leave blank to auto-assign">
+    </div>
+
     <button class="btn" type="button" onclick="goPanel('p-track')">Next: Track Upload</button>
   </section>
   <section id="p-track" class="panel">
