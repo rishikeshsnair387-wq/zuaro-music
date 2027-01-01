@@ -755,7 +755,8 @@ localStorage.removeItem("zuaro_active_release_id");
       }
     });
 
-          restoreDraft();    (function setupSidebar() {
+          restoreDraft();    (function setupSidebar() {if (form.elements.releaseTitle) form.elements.releaseTitle.value = "";
+if (form.elements.releaseTitle) form.elements.releaseTitle.addEventListener("input", (e) => e.stopPropagation());
       const formEl = document.getElementById("releaseForm");
       const mapEl = (id, tab) => {
         const node = document.getElementById(id);
