@@ -1855,12 +1855,17 @@ if (!folderId || !releaseId) {
         row.style.setProperty("border-left", "3px solid #3b82f6", "important");
         row.style.setProperty("border-radius", "0 8px 8px 0", "important");
       } else {
-        row.style.removeProperty("background");
-        row.style.removeProperty("color");
-        row.style.removeProperty("font-weight");
-        row.style.removeProperty("border-left");
-        row.style.removeProperty("border-radius");
-      }
+        row.style.setProperty("display", "flex", "important");
+        row.style.setProperty("align-items", "center", "important");
+        row.style.setProperty("width", "100%", "important");
+        row.style.setProperty("padding", "10px 12px", "important");
+        row.style.setProperty("background", "transparent", "important");
+        row.style.setProperty("color", "#cbd5e1", "important");
+        row.style.setProperty("font-weight", "400", "important");
+        row.style.setProperty("border", "0", "important");
+        row.style.setProperty("border-left", "3px solid transparent", "important");
+        row.style.setProperty("box-shadow", "none", "important");
+      }      
     }
   }
 
