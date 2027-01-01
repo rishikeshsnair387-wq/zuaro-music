@@ -1613,6 +1613,76 @@ if (!folderId || !releaseId) {
 })();
 </script>
 
+<script>
+(() => {
+  const STEPS = [
+    { key: "type", label: "1. Release Type" },
+    { key: "artwork", label: "2. Artwork" },
+    { key: "tracks", label: "3. Track Upload" },
+    { key: "credits", label: "4. Credits" },
+    { key: "rights", label: "5. Rights & Submit" }
+  ];
+  const form = document.getElementById("releaseForm");
+  const sidebar = document.querySelector(".z-sidebar");
+  const tabs = document.getElementById("sidebarTabs");
+  if (!form || !sidebar) return;
+
+  document.getElementById("zSubmitStepNav")?.remove();
+  document.querySelector(".z-step-footer")?.remove();
+  document.getElementById("zStepNextBar")?.remove();
+
+  const nav = document.createElement("div");
+  nav.id = "zSubmitStepNav";
+  nav.style.cssText = "display:grid;gap:6px;margin:8px 0 12px;padding-left:8px;";
+
+  const bar = document.createElement("div");
+  bar.id = "zStepNextBar";
+  bar.style.cssText = "display:flex;justify-content:flex-end;margin-top:16px;";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.textContent = "Next";
+  next.style.cssText = "padding:7px 16px;border-radius:8px;border:1px solid #2563eb;background:#1d4ed8;color:#fff;font-size:13px;font-weight:600;cursor:pointer;";
+  bar.appendChild(next);
+  form.insertAdjacentElement("afterend", bar);
+
+  let cur = 0;
+  function go(i) {
+    cur = i;
+    form.style.display = "";
+    document.getElementById("zTracksManager")?.classList.remove("is-open");
+    sidebar.querySelectorAll(".active").forEach((el) => el.classList.remove("active"));
+    nav.querySelectorAll("button").forEach((b, k) => {
+      const on = k === i;
+      b.style.background = on ? "rgba(37,99,235,0.18)" : "transparent";
+      b.style.borderLeftColor = on ? "#3b82f6" : "transparent";
+      b.style.color = on ? "#fff" : "#cbd5e1";
+    });
+    tabs?.querySelector(`[data-tab="${STEPS[i].key}"]`)?.click();
+    bar.style.setProperty("display", i < STEPS.length - 1 ? "flex" : "none", "important");
+  }
+
+  STEPS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.label;
+    b.style.cssText = "display:flex;width:100%;padding:9px 12px;border-radius:10px;border:0;border-left:3px solid transparent;background:transparent;color:#cbd5e1;font-size:13px;text-align:left;cursor:pointer;";
+    b.onclick = () => {
+      go(i);
+      sidebar.classList.remove("open");
+      document.querySelector(".z-backdrop")?.classList.remove("open");
+    };
+    nav.appendChild(b);
+  });
+
+  const host = Array.from(sidebar.querySelectorAll("a, button")).find((el) => el.textContent.includes("Submit Release"));
+  if (host) host.insertAdjacentElement("afterend", nav);
+  else sidebar.appendChild(nav);
+
+  next.onclick = () => { if (cur < STEPS.length - 1) go(cur + 1); };
+  go(0);
+})();
+</script>
+
 </body>
 </html>
 
