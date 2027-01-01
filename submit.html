@@ -679,33 +679,22 @@
       submitBtn.disabled = true;
 
       try {
-            let folderId = localStorage.getItem("zuaro_active_folder_id");
-    let releaseId = localStorage.getItem("zuaro_active_release_id");
+        const initRes = await postJson({
+          action: "init",
+          releaseType: type,
+          title: form.elements.releaseTitle.value.trim(),
+          artist: form.elements.artistName.value.trim(),
+          credits: creditText,
+          creditsMap
+        });
 
-    if (!folderId || !releaseId) {
-      const initRes = await postJson({
-        action: "init",
-        releaseType: type,
-        title: form.elements.releaseTitle.value.trim(),
-        artist: form.elements.artistName.value.trim(),
-        credits: creditText,
-        creditsMap
-      });
-      folderId = initRes.folderId;
-      releaseId = initRes.releaseId;
-      localStorage.setItem("zuaro_active_folder_id", folderId);
-      localStorage.setItem("zuaro_active_release_id", releaseId);
-    }
-
+        const folderId = initRes.folderId;
+        const releaseId = initRes.releaseId;
         const share = 90 / queue.length;
 
                         const CHUNK_SIZE = 2000000;
         for (let i = 0; i < queue.length; i++) {
-              const item = queue[i];
-         const coverFile = form.elements.coverArt && form.elements.coverArt.files && form.elements.coverArt.files[0];
-    if (localStorage.getItem("zuaro_active_folder_id") === folderId && coverFile && item.file === coverFile) {
-      continue;
-    }
+          const item = queue[i];
           const basePct = 10 + i * share;
           setProgress(basePct, `Reading ${item.label}...`);
           const base64 = await fileToBase64(item.file);
@@ -744,8 +733,7 @@
 
           setProgress(100, "Upload complete");
            statusMsg.textContent = `Submitted for quality check! Release ID: ${releaseId}`;
-           statusMsg.className = "status-msg ok";localStorage.removeItem("zuaro_active_folder_id");
-localStorage.removeItem("zuaro_active_release_id");
+           statusMsg.className = "status-msg ok";
 
       } catch (err) {
         statusMsg.textContent = err.message || "Upload failed. Draft kept.";
@@ -755,8 +743,7 @@ localStorage.removeItem("zuaro_active_release_id");
       }
     });
 
-          restoreDraft();    (function setupSidebar() {if (form.elements.releaseTitle) form.elements.releaseTitle.value = "";
-if (form.elements.releaseTitle) form.elements.releaseTitle.addEventListener("input", (e) => e.stopPropagation());
+          restoreDraft();    (function setupSidebar() {
       const formEl = document.getElementById("releaseForm");
       const mapEl = (id, tab) => {
         const node = document.getElementById(id);
@@ -927,27 +914,17 @@ if (form.elements.releaseTitle) form.elements.releaseTitle.addEventListener("inp
         try {
           const title = formEl.elements.releaseTitle.value.trim() || "Untitled Release";
           const artist = formEl.elements.artistName.value.trim() || "Unknown Artist";
-         let folderId = localStorage.getItem("zuaro_active_folder_id");
-let releaseId = localStorage.getItem("zuaro_active_release_id");
+          const initRes = await postJson({
+            action: "init",
+            releaseType: selectedType(),
+            title,
+            artist,
+            credits: formEl.elements.credits.value || "",
+            creditsMap: {}
+          });
 
-if (!folderId || !releaseId) {
-  const initRes = await postJson({
-    action: "init",
-    releaseType: selectedType(),
-    title,
-    artist,
-    credits: formEl.elements.credits.value || "",
-    creditsMap: {}
-  });
-  if (!initRes || !initRes.folderId || !initRes.releaseId) {
-    throw new Error("Could not initialize release folder. Retry safely.");
-  }
-  folderId = initRes.folderId;
-  releaseId = initRes.releaseId;
-  localStorage.setItem("zuaro_active_folder_id", folderId);
-  localStorage.setItem("zuaro_active_release_id", releaseId);
-}
- 
+          const folderId = initRes.folderId;
+          const releaseId = initRes.releaseId;
           const base64 = await fileToBase64(file);
           const CHUNK_SIZE = 2000000;
           const uploadId = `art_${Date.now()}`;
@@ -1080,4 +1057,3 @@ if (!folderId || !releaseId) {
 
 </body>
 </html>
-
