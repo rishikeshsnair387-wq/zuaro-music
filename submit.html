@@ -1256,12 +1256,40 @@ if (!folderId || !releaseId) {
     const closeBtn = document.querySelector(".z-close-btn");
     if (closeBtn) closeBtn.click();
   }
+  function setActiveNavItem(targetEl) {
+    const sidebar = document.querySelector(".z-sidebar") || document;
+    sidebar.querySelectorAll(".active").forEach((el) => el.classList.remove("active"));
+    if (targetEl) targetEl.classList.add("active");
+  }
 
-  function openTracksPanel() {
+  function openTracksPanel(navEl) {
+    const formEl = document.getElementById("releaseForm");
+    if (formEl) formEl.style.display = "none";
+
+    if (navEl) {
+      setActiveNavItem(navEl);
+    } else {
+      const sidebar = document.querySelector(".z-sidebar") || document;
+      const found = Array.from(sidebar.querySelectorAll("a, button, span, li, div"))
+        .find((el) => el.children.length === 0 && el.textContent.trim() === "Tracks");
+      if (found) setActiveNavItem(found.closest("a, button, .z-nav-item") || found);
+    }
+
     panel.classList.add("is-open");
     closeMobileDrawer();
     renderTracks();
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeTracksPanel() {
+    panel.classList.remove("is-open");
+    const formEl = document.getElementById("releaseForm");
+    if (formEl) formEl.style.display = "";
+
+    const sidebar = document.querySelector(".z-sidebar") || document;
+    const newReleaseEl = Array.from(sidebar.querySelectorAll("a, button, span, li, div"))
+      .find((el) => el.children.length === 0 && el.textContent.trim() === "New Release");
+    if (newReleaseEl) setActiveNavItem(newReleaseEl.closest("a, button, .z-nav-item") || newReleaseEl);
   }
 
   function bindMenuTracksItem() {
@@ -1270,12 +1298,12 @@ if (!folderId || !releaseId) {
       .find((el) => el.children.length === 0 && el.textContent.trim() === "Tracks");
     if (!tracksItem) return;
 
-    const clickTarget = tracksItem.closest("a, button") || tracksItem;
+    const clickTarget = tracksItem.closest("a, button, .z-nav-item") || tracksItem;
     clickTarget.style.cursor = "pointer";
     clickTarget.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      openTracksPanel();
+      openTracksPanel(clickTarget);
     });
   }
 
@@ -1432,10 +1460,7 @@ if (!folderId || !releaseId) {
       }
     }
   });
-
-  backBtn.addEventListener("click", () => {
-    panel.classList.remove("is-open");
-  });
+    backBtn.addEventListener("click", closeTracksPanel);
 
   bindMenuTracksItem();
   bindSubmitAndResetButtons();
