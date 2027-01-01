@@ -1702,32 +1702,58 @@ if (!folderId || !releaseId) {
   }, true);
   form.addEventListener("submit", showSuccessOnly, true);
 
-  let current = 0;
-  function show(index) {
-    current = index;
-    const key = STEPS[index].key;
-    form.style.display = "";
-    document.getElementById("zTracksManager")?.classList.remove("is-open");
-  form.querySelectorAll(".field[data-step]").forEach((el) => {
-    el.style.setProperty("display", el.dataset.step === key ? "" : "none", "important");
-  });
+  const STEP_KEYS = ["type", "artwork", "tracks", "credits", "rights"];
+  const stepForm = document.getElementById("releaseForm");
+  const tabsWrap = document.getElementById("sidebarTabs");
+  if (tabsWrap) tabsWrap.style.display = "";
 
-    sidebar.querySelectorAll(".active").forEach((el) => el.classList.remove("active"));
-    nav.querySelectorAll("button").forEach((b, i) => {
-      const on = i === index;
-      b.classList.toggle("active", on);
-      b.style.background = on ? "rgba(37,99,235,0.18)" : "transparent";
-      b.style.borderLeftColor = on ? "#3b82f6" : "transparent";
-      b.style.color = on ? "#fff" : "#cbd5e1";
+  const midTabs = tabsWrap
+    ? Array.from(tabsWrap.querySelectorAll("button, [data-tab]"))
+    : [];
+
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(STEP_KEYS.length - 1, index));
+    const key = STEP_KEYS[current];
+
+    if (stepForm) {
+      stepForm.style.display = "";
+      stepForm.querySelectorAll(".field[data-step]").forEach((el) => {
+        el.style.setProperty("display", el.dataset.step === key ? "block" : "none", "important");
+      });
+    }
+
+    document.getElementById("zTracksManager")?.classList.remove("is-open");
+
+    midTabs.forEach((btn, i) => {
+      const btnKey = btn.dataset.tab || STEP_KEYS[i];
+      btn.classList.toggle("active", btnKey === key);
     });
 
-    nextBar.style.setProperty("display", index < STEPS.length - 1 ? "flex" : "none", "important");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const nb = document.getElementById("nextBtn");
+    if (nb) {
+      nb.style.display = current < STEP_KEYS.length - 1 ? "inline-flex" : "none";
+    }
   }
 
-  nextBtn.onclick = () => {
-    if (current < STEPS.length - 1) show(current + 1);
-  };
+  midTabs.forEach((btn, i) => {
+    btn.type = "button";
+    btn.onclick = (e) => {
+      e.preventDefault();
+      const target = STEP_KEYS.indexOf(btn.dataset.tab || STEP_KEYS[i]);
+      show(target >= 0 ? target : i);
+    };
+  });
+
+  const nextButton = document.getElementById("nextBtn");
+  if (nextButton) {
+    nextButton.type = "button";
+    nextButton.onclick = (e) => {
+      e.preventDefault();
+      if (current < STEP_KEYS.length - 1) show(current + 1);
+    };
+  }
 
   show(0);
 })();
