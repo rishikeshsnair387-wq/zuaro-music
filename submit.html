@@ -1713,37 +1713,86 @@ if (!folderId || !releaseId) {
   });
 })();
 </script>
-  <script>
+<script>
 (() => {
   const audioInput = document.getElementById("audioFiles");
   const audioBox = audioInput?.closest(".field") || audioInput?.parentElement;
   if (!audioInput || !audioBox) return;
 
-  if (!document.getElementById("zStepUploadTrackBtn")) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "zStepUploadTrackBtn";
-    btn.textContent = "Upload Track";
-    btn.style.cssText = "width:100%;margin-top:12px;padding:11px 16px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:14px;font-weight:600;cursor:pointer;";
-    btn.onclick = () => {
-      if (!audioInput.files || !audioInput.files.length) {
-        audioInput.click();
-        return;
+  document.getElementById("zStepUploadTrackBtn")?.remove();
+  document.getElementById("zStepUploadStatus")?.remove();
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "zStepUploadTrackBtn";
+  btn.textContent = "Upload Track";
+  btn.style.cssText = "width:100%;margin-top:12px;padding:11px 16px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:14px;font-weight:600;cursor:pointer;";
+
+  const status = document.createElement("div");
+  status.id = "zStepUploadStatus";
+  status.style.cssText = "margin-top:8px;font-size:13px;color:#34d399;line-height:1.4;";
+
+  btn.onclick = async () => {
+    const files = Array.from(audioInput.files || []);
+    if (!files.length) {
+      audioInput.click();
+      return;
+    }
+
+    if (files.some((f) => !/\.wav$/i.test(f.name))) {
+      status.style.color = "#f87171";
+      status.textContent = "Only WAV audio files are accepted.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Uploading track...";
+    status.style.color = "#93c5fd";
+    status.textContent = `Processing ${files.map((f) => f.name).join(", ")}...`;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("zuaro_tracks_v1") || "[]");
+      const list = Array.isArray(saved) ? saved : [];
+
+      for (const file of files) {
+        if (typeof fileToBase64 === "function") {
+          await fileToBase64(file);
+        }
+        const exists = list.some((t) => t.fileName === file.name && t.size === file.size);
+        if (!exists) {
+          const cleanTitle = file.name.replace(/\.wav$/i, "").replace(/[_-]+/g, " ").trim();
+          list.push({
+            id: "trk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            title: cleanTitle || "Untitled Track",
+            fileName: file.name,
+            size: file.size,
+            version: "Original",
+            featured: "",
+            isrc: "",
+            explicit: "Clean"
+          });
+        }
       }
-      const existingBtn = Array.from(document.querySelectorAll("button"))
-        .find((b) => b !== btn && /upload\s*(track|audio|wav)/i.test(b.textContent || "") && b.id !== "zUploadTrackBtn");
-      if (existingBtn) {
-        existingBtn.click();
-      } else {
-        audioInput.dispatchEvent(new Event("change", { bubbles: true }));
-        btn.textContent = `Track Ready (${audioInput.files.length})`;
-      }
-    };
-    audioBox.appendChild(btn);
-  }
+
+      localStorage.setItem("zuaro_tracks_v1", JSON.stringify(list));
+      audioInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+      btn.textContent = `Uploaded (${files.length})`;
+      status.style.color = "#34d399";
+      status.textContent = `Uploaded: ${files.map((f) => f.name).join(", ")}. Ready in Tracks menu and step 5 submit.`;
+    } catch (err) {
+      btn.textContent = "Upload Track";
+      status.style.color = "#f87171";
+      status.textContent = err?.message || "Failed to read WAV file.";
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  audioBox.appendChild(btn);
+  audioBox.appendChild(status);
 })();
 </script>
-
 
 </body>
 </html>
