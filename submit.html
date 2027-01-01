@@ -181,6 +181,48 @@
   color: #94a3b8;
   margin-bottom: 10px;
 } 
+.z-step-nav-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.z-step-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.z-step-nav-btn.active {
+  background: rgba(37, 99, 235, 0.16);
+  border-left-color: #3b82f6;
+  color: #f8fafc;
+  font-weight: 600;
+}
+.z-step-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.z-next-mini {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #2563eb;
+  background: #1d4ed8;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .z-side-top {
   display: flex;
   align-items: center;
@@ -1474,6 +1516,100 @@ if (!folderId || !releaseId) {
   bindMenuTracksItem();
   bindSubmitAndResetButtons();
   if (window.location.hash === "#tracks") openTracksPanel();
+})();
+</script>
+<script>
+(() => {
+  const STEPS = [
+    { key: "type", label: "1. Release Type" },
+    { key: "artwork", label: "2. Artwork" },
+    { key: "tracks", label: "3. Track Upload" },
+    { key: "credits", label: "4. Credits" },
+    { key: "rights", label: "5. Rights & Submit" }
+  ];
+
+  const form = document.getElementById("releaseForm");
+  const sidebar = document.querySelector(".z-sidebar");
+  const oldTabBar = document.getElementById("sidebarTabs");
+  const tracksManager = document.getElementById("zTracksManager");
+  if (!form || !sidebar) return;
+
+  if (oldTabBar) oldTabBar.style.display = "none";
+
+  function closeDrawer() {
+    sidebar.classList.remove("open");
+    const backdrop = document.querySelector(".z-backdrop");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  const navWrap = document.createElement("div");
+  navWrap.className = "z-step-nav-list";
+  navWrap.id = "zSubmitStepNav";
+
+  STEPS.forEach((step, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "z-step-nav-btn";
+    btn.dataset.stepKey = step.key;
+    btn.textContent = step.label;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showStep(idx);
+      closeDrawer();
+    });
+    navWrap.appendChild(btn);
+  });
+
+  const sideNavHost = document.getElementById("zSideNav") || sidebar;
+  const newReleaseLink = Array.from(sideNavHost.querySelectorAll("a, button"))
+    .find((el) => el.textContent.trim() === "New Release");
+  if (newReleaseLink && newReleaseLink.parentElement) {
+    newReleaseLink.parentElement.innerHTML = "";
+    newReleaseLink.parentElement.appendChild(navWrap);
+  } else {
+    sideNavHost.appendChild(navWrap);
+  }
+
+  let footer = form.querySelector(".z-step-footer");
+  if (!footer) {
+    footer = document.createElement("div");
+    footer.className = "z-step-footer";
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "z-next-mini";
+    nextBtn.textContent = "Next";
+    footer.appendChild(nextBtn);
+    form.appendChild(footer);
+  }
+  const nextBtn = footer.querySelector(".z-next-mini");
+
+  let currentIdx = 0;
+
+  function showStep(index) {
+    const active = STEPS[index];
+    if (!active) return;
+    currentIdx = index;
+
+    form.style.display = "";
+    if (tracksManager) tracksManager.classList.remove("is-open");
+
+    sidebar.querySelectorAll(".active").forEach((el) => el.classList.remove("active"));
+    const sideBtn = navWrap.querySelector(`[data-step-key="${active.key}"]`);
+    if (sideBtn) sideBtn.classList.add("active");
+
+    const origTab = oldTabBar?.querySelector(`[data-tab="${active.key}"]`);
+    if (origTab) origTab.click();
+
+    footer.style.display = index < STEPS.length - 1 ? "flex" : "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  nextBtn.addEventListener("click", () => {
+    if (currentIdx < STEPS.length - 1) showStep(currentIdx + 1);
+  });
+
+  showStep(0);
 })();
 </script>
 
