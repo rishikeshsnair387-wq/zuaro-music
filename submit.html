@@ -1713,6 +1713,37 @@ if (!folderId || !releaseId) {
   });
 })();
 </script>
+  <script>
+(() => {
+  const audioInput = document.getElementById("audioFiles");
+  const audioBox = audioInput?.closest(".field") || audioInput?.parentElement;
+  if (!audioInput || !audioBox) return;
+
+  if (!document.getElementById("zStepUploadTrackBtn")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "zStepUploadTrackBtn";
+    btn.textContent = "Upload Track";
+    btn.style.cssText = "width:100%;margin-top:12px;padding:11px 16px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:14px;font-weight:600;cursor:pointer;";
+    btn.onclick = () => {
+      if (!audioInput.files || !audioInput.files.length) {
+        audioInput.click();
+        return;
+      }
+      const existingBtn = Array.from(document.querySelectorAll("button"))
+        .find((b) => b !== btn && /upload\s*(track|audio|wav)/i.test(b.textContent || "") && b.id !== "zUploadTrackBtn");
+      if (existingBtn) {
+        existingBtn.click();
+      } else {
+        audioInput.dispatchEvent(new Event("change", { bubbles: true }));
+        btn.textContent = `Track Ready (${audioInput.files.length})`;
+      }
+    };
+    audioBox.appendChild(btn);
+  }
+})();
+</script>
+
 
 </body>
 </html>
