@@ -1639,14 +1639,61 @@ if (!folderId || !releaseId) {
           upStatus.textContent = `Uploading ${f.name} (${i + 1}/${files.length})...`;
           const b64 = typeof fileToBase64 === "function" ? await fileToBase64(f) : "";
           if (typeof postJson === "function" && b64) {
-            await postJson({
-              action: "uploadTrack",
-              fileName: f.name,
-              mimeType: f.type || "audio/wav",
-              data: b64,
-              releaseId: localStorage.getItem("zuaro_active_release_id") || ""
-            });
+            const folderId = localStorage.getItem("zuaro_active_folder_id") || "";
+            if (!folderId) {
+              throw new Error("Upload Cover Artwork in Step 2 first.");
+            }
+            const uploadId = `trk_${Date.now()}_${i}`;
+            const startMs = Date.now();
+            const estSeconds = Math.max(4, (f.size || 1000000) / (65 * 1024));
+            let shownPct = 0;
+
+            const paintBar = (pct) => {
+              shownPct = Math.max(shownPct, Math.min(100, Math.round(pct)));
+              upStatus.textContent = `Uploading ${f.name} (${i + 1}/${files.length})... ${shownPct}%`;
+              const barBox = document.querySelector('#releaseForm .field[data-step="tracks"] .z-up-box');
+              if (barBox) {
+                const elapsed = Math.max(0.5, (Date.now() - startMs) / 1000);
+                const sent = (f.size || 0) * (shownPct / 100);
+                const leftMb = Math.max(0, ((f.size || 0) - sent) / (1024 * 1024)).toFixed(2);
+                const kbps = Math.max(1, Math.round(sent / elapsed / 1024));
+                barBox.style.display = "block";
+                barBox.querySelector(".z-pct").textContent = shownPct + "%";
+                barBox.querySelector(".z-up-fill").style.width = shownPct + "%";
+                barBox.querySelector(".z-up-meta").textContent = leftMb + " MB left · " + kbps + " KB/s";
+              }
+            };
+
+            paintBar(1);
+            const tick = setInterval(() => {
+              const elapsed = (Date.now() - startMs) / 1000;
+              const target = Math.min(98, Math.floor((elapsed / estSeconds) * 98) + 1);
+              if (target > shownPct) paintBar(shownPct + 1);
+            }, 350);
+
+            try {
+              await postJson({
+                action: "uploadChunk",
+                folderId,
+                uploadId,
+                index: 0,
+                chunk: b64
+              });
+              await postJson({
+                action: "finishFile",
+                folderId,
+                uploadId,
+                fileName: f.name,
+                mimeType: f.type || "audio/wav"
+              });
+              clearInterval(tick);
+              paintBar(100);
+            } catch (uploadErr) {
+              clearInterval(tick);
+              throw uploadErr;
+            }
           }
+          
           if (!list.some((t) => t.fileName === f.name && t.size === f.size)) {
             list.push({
               id: "trk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -2131,82 +2178,6 @@ if (!folderId || !releaseId) {
     true
   );
 
-  // Accurate 0–100% progress bar (checks completion BEFORE regex numbers)
-  const artMeter = createUpMeter("artwork", "coverArt");
-  const trackMeter = createUpMeter("tracks", "audioFiles");
-
-  function setMeterValue(stepKey, meter, inputId, pct) {
-    if (!meter) return;
-    const files = Array.from(document.getElementById(inputId)?.files || []);
-    const bytes = files.reduce((s, f) => s + (f.size || 0), 0) || 1;
-    const safePct = Math.max(0, Math.min(100, pct));
-    zReal[stepKey].total = bytes;
-    zReal[stepKey].startAt = zReal[stepKey].startAt || Date.now() - 1000;
-    zReal[stepKey].sent = (safePct / 100) * bytes;
-    meter.paint();
-  }
-
-  setInterval(() => {
-    const artField = document.querySelector('#releaseForm .field[data-step="artwork"]');
-    const trkField = document.querySelector('#releaseForm .field[data-step="tracks"]');
-
-    if (artMeter && artField) {
-      const txt = artField.textContent || "";
-      if (/artwork uploaded|release id:/i.test(txt)) {
-        setMeterValue("artwork", artMeter, "coverArt", 100);
-      } else if (/uploading artwork/i.test(txt)) {
-        setMeterValue("artwork", artMeter, "coverArt", Math.min(90, Math.round(((zReal.artwork.sent / (zReal.artwork.total || 1)) * 100) + 6)));
-      }
-    }
-
-    if (trackMeter && trkField) {
-      const txt = trkField.textContent || "";
-      if (/track uploaded|all tracks uploaded|tracks ready/i.test(txt)) {
-        setMeterValue("tracks", trackMeter, "audioFiles", 100);
-      } else if (/uploading/i.test(txt)) {
-        const curPct = zReal.tracks.total ? (zReal.tracks.sent / zReal.tracks.total) * 100 : 0;
-        setMeterValue("tracks", trackMeter, "audioFiles", Math.min(90, curPct + 3));
-      }
-    }
-  }, 800);
-
-  // Block Submit until Artwork and Track are uploaded, then show "Successfully received"
-  const formForSubmit = document.getElementById("releaseForm");
-  if (formForSubmit) {
-    formForSubmit.addEventListener(
-      "submit",
-      (e) => {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        const artDone = /artwork uploaded|release id:/i.test(
-          document.querySelector('#releaseForm .field[data-step="artwork"]')?.textContent || ""
-        );
-        const trkTxt =
-          document.querySelector('#releaseForm .field[data-step="tracks"]')?.textContent || "";
-        const trkDone =
-          /track uploaded|all tracks uploaded|tracks ready/i.test(trkTxt) &&
-          !/uploading track/i.test(trkTxt);
-
-        const statusBoxes = document.querySelectorAll("#statusMsg, .status-msg, .z-success-box");
-        if (!artDone || !trkDone) {
-          statusBoxes.forEach((el) => {
-            el.style.color = "#f87171";
-            el.textContent = !artDone
-              ? "Please upload Cover Artwork in Step 2 first."
-              : "Wait until Track Upload finishes (100%) before submitting.";
-          });
-          return;
-        }
-
-        statusBoxes.forEach((el) => {
-          el.style.color = "#4ade80";
-          el.textContent = "Successfully received";
-        });
-      },
-      true
-    );
-  }
 
   show(0);
 })();
