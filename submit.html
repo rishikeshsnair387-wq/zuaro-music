@@ -702,7 +702,9 @@
                         const CHUNK_SIZE = 2000000;
         for (let i = 0; i < queue.length; i++) {
               const item = queue[i];
-    if (uploadedArt && uploadedArt.folderId === folderId && uploadedArt.fileName === item.file.name) {
+         const coverFile = form.elements.coverArt && form.elements.coverArt.files && form.elements.coverArt.files[0];
+    if (localStorage.getItem("zuaro_active_folder_id") === folderId && coverFile && item.file === coverFile) {
+l
       continue;
     }
           const basePct = 10 + i * share;
