@@ -96,7 +96,137 @@
   .drawer { display: none; position: fixed; top: 0; left: 0; bottom: 0; width: 250px; z-index: 50; padding: 18px 14px; background: rgba(9, 13, 30, 0.96); border-right: 1px solid rgba(96, 165, 250, 0.5); }
   .drawer.open { display: block; }
   .drawer a { display: block; text-decoration: none; color: var(--tx); padding: 11px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; margin-bottom: 6px; background: rgba(255, 255, 255, 0.04); }
-</style><style>
+</style><style>html, body {
+  background: #06050d !important;
+  color: #f8fafc;
+}
+
+.z-ico {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.z-cyan {
+  color: #38bdf8 !important;
+  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.72));
+}
+.z-pink {
+  color: #e879f9 !important;
+  filter: drop-shadow(0 0 7px rgba(232, 121, 249, 0.72));
+}
+.z-violet {
+  color: #818cf8 !important;
+  filter: drop-shadow(0 0 7px rgba(129, 140, 248, 0.72));
+}
+.z-blue {
+  color: #3b82f6 !important;
+  filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.72));
+}
+.z-green {
+  color: #22c55e !important;
+  filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.65));
+}
+.z-white { color: #ffffff !important; }
+
+.glass, .tile {
+  position: relative;
+  border-radius: 18px !important;
+  background:
+    linear-gradient(155deg, rgba(16, 22, 46, 0.84), rgba(9, 10, 24, 0.9)) padding-box,
+    linear-gradient(125deg, rgba(56, 189, 248, 0.72), rgba(139, 92, 246, 0.58) 52%, rgba(232, 121, 249, 0.72)) border-box !important;
+  border: 1px solid transparent !important;
+  box-shadow:
+    0 10px 28px rgba(4, 6, 18, 0.72),
+    0 0 18px rgba(56, 189, 248, 0.14),
+    0 0 24px rgba(217, 70, 239, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden;
+}
+
+.tile-ico {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px !important;
+}
+
+.z-sec-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.z-submit-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.z-submit-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  flex: 1;
+}
+.z-studio-art {
+  width: 124px;
+  height: 112px;
+  flex-shrink: 0;
+  pointer-events: none;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35)) drop-shadow(0 0 22px rgba(217, 70, 239, 0.28));
+}
+
+.z-btn-inline {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.z-support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 15px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  background: linear-gradient(95deg, #06b6d4 0%, #6366f1 48%, #d946ef 100%);
+  box-shadow: 0 0 18px rgba(217, 70, 239, 0.45), 0 0 12px rgba(6, 182, 212, 0.35);
+}
+
+.z-mini-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+.stats4 .mini-box {
+  text-align: center;
+}
+
+.z-rel-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.z-rel-metrics span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.z-scroll-cue {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 16px;
+}
   html {
     background: #030511 !important;
   }
@@ -211,65 +341,120 @@
     </svg>
   </section>
   <nav class="tiles4">
- <a class="tile" href="submit.html"><span class="tile-ico"><svg class="z-ico z-cyan" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a4.2 4.2 0 0 0 .8-8.3A6 6 0 0 0 6.8 8.4a4.6 4.6 0 0 0-.3 10.1Z"/><path d="M12 15.5V9.5M9.3 12 12 9.3l2.7 2.7"/></svg></span>Upload<br>Artwork</a>
+<a class="tile" href="submit.html"><span class="tile-ico"><svg class="z-ico z-cyan" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18.5h11a4.2 4.2 0 0 0 .8-8.3A6 6 0 0 0 6.8 8.4a4.6 4.6 0 0 0-.3 10.1Z"/><path d="M12 15.5V9.5M9.3 12 12 9.3l2.7 2.7"/></svg></span>Upload<br>Artwork</a>
 <a class="tile" href="submit.html"><span class="tile-ico"><svg class="z-ico z-pink" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6l10-2.2v11.5"/><path d="M9 9.5 19 7.3"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.3" r="2.6"/></svg></span>Upload<br>Track</a>
-<a class="tile" href="submit.html"><span class="tile-ico"><svg class="z-ico z-cyan" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6.2v5.4c0 4.8 3.2 8.2 7.5 9.6 4.3-1.4 7.5-4.8 7.5-9.6V6.2L12 3Z"/><path d="m8.8 12.1 2.2 2.2 4.4-4.5"/></svg></span>View<br>Credits</a>
+<a class="tile" href="submit.html"><span class="tile-ico"><svg class="z-ico z-violet" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6.2v5.4c0 4.8 3.2 8.2 7.5 9.6 4.3-1.4 7.5-4.8 7.5-9.6V6.2L12 3Z"/><path d="m8.8 12.1 2.2 2.2 4.4-4.5"/></svg></span>View<br>Credits</a>
 <a class="tile" href="login.html"><span class="tile-ico"><svg class="z-ico z-cyan" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 .9-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5.9H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg></span>Account<br>Settings</a>
   </nav>
+<section class="glass">
+  <div class="sec-head">
+    <span class="sec-title z-sec-title">
+      <svg class="z-ico z-cyan" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5c3.2-.6 5 .2 5 .2s.8 1.8.2 5c-.7 3.6-3.7 6.8-7.5 8.3l-6.2-6.2c1.5-3.8 4.7-6.8 8.5-7.3Z"/><circle cx="14.5" cy="9.5" r="1.4" fill="currentColor"/><path d="M6 12 3.5 14.5l2.5 1.2M12 18l-2.5 2.5-1.2-2.5"/></svg>
+      Recent Releases
+    </span>
+    <a class="sec-link z-btn-inline" href="submit.html">View All <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <div id="apiNote" class="sub-txt" style="margin-bottom:8px">Ready</div>
+  <div class="filter-bar">
+    <input id="filterInput" type="text" placeholder="Filter by Release ID">
+    <button class="pill-ghost" type="button" onclick="loadReleases()">Refresh</button>
+  </div>
+  <div id="recentContainer"></div>
+</section>
 
-  <section class="glass">
-    <div class="sec-head">
-      <span class="sec-title">Recent Releases</span>
-      <span id="apiNote" class="sec-link">Ready</span>
-    </div>
-    <div class="filter-bar">
-      <input id="filterInput" type="text" placeholder="Filter by Release ID">
-      <button class="pill-ghost" type="button" onclick="loadReleases()">Refresh</button>
-    </div>
-    <div id="recentContainer"></div>
-  </section>
-
-  <section class="glass">
+<section class="glass z-submit-card">
+  <div class="z-submit-copy">
     <div class="sec-title">Submit Your Next Release</div>
     <div class="sub-txt">Get your music on top platforms worldwide</div>
-<a class="act-grad" style="display:inline-block;padding:11px 16px" href="submit.html"><svg class="z-ico z-white" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Submit New Release <svg class="z-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-  </section>
-
-  <div class="grid2">
-    <section class="glass">
-      <div class="sec-title">Your Balance</div>
-      <div id="balanceVal" class="big-num">&#8377;0</div>
-      <div id="payoutNote" class="sub-txt">Reach &#8377;700 to get payout</div>
-      <button id="withdrawBtn" class="pill-ghost" type="button" disabled>Withdraw</button>
-    </section>
-    <section class="glass">
-      <div class="sec-title">Delivery Window</div>
-      <div class="big-num">3&ndash;7 Days</div>
-      <div class="sub-txt">After human QC &amp; rights clearance</div>
-      <a class="pill-ghost" href="submit.html">View Details <svg class="z-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-    </section>
+    <a class="act-grad z-btn-inline" style="padding:11px 16px" href="submit.html"><svg class="z-ico z-white" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Submit New Release <svg class="z-ico z-white" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
+  <svg class="z-studio-art" viewBox="0 0 140 120" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="zMicG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="55%" stop-color="#6366f1"/>
+        <stop offset="100%" stop-color="#e879f9"/>
+      </linearGradient>
+    </defs>
+    <path d="M68 82C68 42 86 22 108 22c18 0 26 16 26 42" stroke="url(#zMicG)" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+    <rect x="116" y="54" width="16" height="32" rx="8" fill="#131936" stroke="#c084fc" stroke-width="2"/>
+    <rect x="44" y="18" width="34" height="54" rx="17" fill="#0d142c" stroke="url(#zMicG)" stroke-width="2.6"/>
+    <path d="M46 34h30M46 44h30M46 54h30" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.7"/>
+    <path d="M35 50v12a26 26 0 0 0 52 0V50" stroke="url(#zMicG)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M61 88v18M45 106h32" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>
+</section>
 
+<div class="grid2">
   <section class="glass">
-    <div class="sec-head">
-      <span class="sec-title">Quick Stats</span>
-      <span class="sec-link">Content ID Eligible</span>
+    <div class="sec-title z-sec-title">
+      <svg class="z-ico z-cyan" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 11H5L3 7Z"/></svg>
+      Your Balance
     </div>
-    <div class="stats4">
-      <div class="mini-box"><div class="mini-lbl">Total Plays</div><div id="quickPlays" class="mini-val">0</div></div>
-      <div class="mini-box"><div class="mini-lbl">Plan Split</div><div class="mini-val">70%</div></div>
-      <div class="mini-box"><div class="mini-lbl">Countries</div><div class="mini-val">120+</div></div>
-      <div class="mini-box"><div class="mini-lbl">Rights</div><div class="mini-val">100%</div></div>
-    </div>
+    <div id="balanceVal" class="big-num">&#8377;0</div>
+    <div id="payoutNote" class="sub-txt">Reach &#8377;700 to get payout</div>
+    <button id="withdrawBtn" class="pill-ghost z-btn-inline" type="button" disabled><svg class="z-ico z-white" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2.5M3 9.5h18"/></svg> Withdraw</button>
   </section>
+  <section class="glass">
+    <div class="sec-title z-sec-title">
+      <svg class="z-ico z-cyan" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 9.5h17"/></svg>
+      Delivery Window
+    </div>
+    <div class="big-num">3&ndash;7 Days</div>
+    <div class="sub-txt">After human QC &amp; rights clearance</div>
+    <a class="pill-ghost z-btn-inline" href="submit.html">View Details <svg class="z-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  </section>
+</div>
 
-  <section class="glass help-row">
+<section class="glass">
+  <div class="sec-head">
+    <span class="sec-title z-sec-title">
+      <svg class="z-ico z-cyan" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="12" width="4" height="8.5" rx="2"/><rect x="10" y="7" width="4" height="13.5" rx="2"/><rect x="16.5" y="3.5" width="4" height="17" rx="2"/></svg>
+      Quick Stats
+    </span>
+    <span class="sec-link">Content ID Eligible</span>
+  </div>
+  <div class="stats4">
+    <div class="mini-box">
+      <span class="z-mini-ico"><svg class="z-ico z-pink" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="3.8" height="8" rx="1.5"/><rect x="10.1" y="7" width="3.8" height="13" rx="1.5"/><rect x="16.2" y="4" width="3.8" height="16" rx="1.5"/></svg></span>
+      <div class="mini-lbl">Total Plays</div>
+      <div id="quickPlays" class="mini-val">0</div>
+    </div>
+    <div class="mini-box">
+      <span class="z-mini-ico"><svg class="z-ico z-pink" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.5a4.5 4.5 0 0 1 4.5 4.5"/></svg></span>
+      <div class="mini-lbl">Plan Split</div>
+      <div class="mini-val">70%</div>
+    </div>
+    <div class="mini-box">
+      <span class="z-mini-ico"><svg class="z-ico z-violet" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+      <div class="mini-lbl">Countries</div>
+      <div class="mini-val">120+</div>
+    </div>
+    <div class="mini-box">
+      <span class="z-mini-ico"><svg class="z-ico z-pink" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3.5 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.4l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3.5Z"/></svg></span>
+      <div class="mini-lbl">Rights</div>
+      <div class="mini-val">100%</div>
+    </div>
+  </div>
+</section>
+
+<section class="glass help-row">
+  <div style="display:flex;align-items:center;gap:11px;min-width:0">
+    <svg class="z-ico z-cyan" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1a7.5 7.5 0 0 1 15 0v1"/><rect x="3" y="12.5" width="3.5" height="5.5" rx="1.6"/><rect x="17.5" y="12.5" width="3.5" height="5.5" rx="1.6"/><path d="M19 18c0 1.8-2 2.5-5 2.5h-2"/></svg>
     <div>
       <div class="sec-title">Need Help?</div>
       <div class="sub-txt" style="margin-bottom:0">Stereo WAV master &bull; Square cover art &bull; No full AI tracks</div>
     </div>
-    <a class="pill-ghost" href="index.html">Contact Support &rarr;</a>
-  </section>
+  </div>
+  <a class="z-support-btn" href="index.html">Contact Support <svg class="z-ico z-white" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+</section>
+
+<div class="z-scroll-cue" aria-hidden="true">
+  <svg class="z-ico z-pink" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m7 7 5 5 5-5"/>
+    <path d="m7 13 5 5 5-5"/>
+  </svg>
+</div>
 </main>
 <script src="dashboard.js?v=1"></script>
 </body>
