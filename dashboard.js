@@ -87,12 +87,42 @@ async function loadReleases() {
         ? "Eligible to withdraw (₹" + PAYOUT_MIN + " minimum met)"
         : "Reach ₹" + PAYOUT_MIN + " to get payout (₹" + left + " more)";
     el("withdrawBtn").disabled = balance < PAYOUT_MIN;
-
     renderRecent(list);
+    renderPlatformAnalytics(data.analytics, list.length);
     el("apiNote").textContent = list.length + " release(s) synced";
   } catch (err) {
+    renderPlatformAnalytics(null, 0);
     el("apiNote").textContent = "Sync error: " + err.message;
   }
 }
+function renderPlatformAnalytics(analytics, syncedReleaseCount) {
+  const hasReleases = Number(syncedReleaseCount) > 0;
+  const a = analytics || {};
+  const map = {
+    dspSpotifyVal: a.spotify,
+    dspTiktokVal: a.tiktok,
+    dspAppleVal: a.apple,
+    dspYoutubeVal: a.youtube,
+    dspDeezerVal: a.deezer
+  };
+
+  Object.keys(map).forEach((id) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+
+    const raw = map[id];
+    const hasValue = hasReleases && raw !== null && raw !== undefined && raw !== "";
+
+    if (!hasValue) {
+      node.className = "z-dsp-empty";
+      node.innerHTML = "&mdash; No data";
+      return;
+    }
+
+    node.className = "z-dsp-val";
+    node.textContent = formatCompact(raw);
+  });
+}
+document.addEventListener("DOMContentLoaded", loadReleases);
 
 document.addEventListener("DOMContentLoaded", loadReleases);
