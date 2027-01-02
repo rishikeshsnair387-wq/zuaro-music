@@ -292,6 +292,97 @@
     background: linear-gradient(90deg, #0ea5e9 0%, #7c3aed 48%, #d946ef 100%) !important;
     box-shadow: 0 8px 24px -2px rgba(217, 70, 239, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
   }
+  html,
+body {
+  background-color: #03040a !important;
+  background-image:
+    radial-gradient(90% 240px at 50% 0%, rgba(41, 182, 255, 0.24), rgba(124, 77, 255, 0.14) 45%, transparent 78%),
+    radial-gradient(90% 260px at 50% 100%, rgba(41, 182, 255, 0.22), rgba(224, 64, 251, 0.16) 46%, transparent 80%) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+  color: #ffffff !important;
+}
+
+body::before,
+body::after,
+.bg-glow,
+.ambient,
+.blob {
+  opacity: 0.2 !important;
+  filter: blur(95px) !important;
+  pointer-events: none !important;
+}
+
+.glass,
+.tile {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 26%) padding-box,
+    linear-gradient(165deg, #070713 0%, #0d091d 100%) padding-box,
+    linear-gradient(135deg, #29b6ff 0%, #7c4dff 52%, #e040fb 100%) border-box !important;
+  border: 1.25px solid transparent !important;
+  border-radius: 18px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow:
+    0 0 14px rgba(56, 130, 255, 0.22),
+    0 0 22px rgba(190, 55, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.mini-box {
+  background: #060611 !important;
+  border: 1px solid rgba(124, 77, 255, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.hero-name,
+.sec-title,
+.big-num,
+.mini-val,
+.rel-title {
+  color: #ffffff !important;
+}
+
+.hero-kicker,
+.sub-txt,
+.mini-lbl,
+.rel-meta,
+.empty-msg {
+  color: #9aa0b8 !important;
+}
+
+.act-btn,
+.pill-ghost,
+.icon-btn {
+  background: #090916 !important;
+  color: #e6e9f5 !important;
+  border: 1px solid rgba(124, 77, 255, 0.42) !important;
+  box-shadow: none !important;
+}
+
+.act-grad,
+.z-support-btn {
+  background: linear-gradient(95deg, #1d8cf8 0%, #6d4aff 48%, #d938f5 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 0 14px rgba(41, 182, 255, 0.34),
+    0 0 20px rgba(224, 64, 251, 0.28) !important;
+}
+
+.chart-svg {
+  overflow: visible;
+}
+.chart-svg path[fill*="url("] {
+  opacity: 0.48 !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 82%);
+}
+.chart-svg path[stroke] {
+  stroke-width: 2.6 !important;
+  filter: drop-shadow(0 0 5px rgba(41, 182, 255, 0.45));
+}
+
 </style>
 </head>
 <body>
